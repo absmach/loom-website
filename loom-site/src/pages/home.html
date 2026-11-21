@@ -1,0 +1,64 @@
+<main id="main">
+  <section class="hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <span class="eyebrow"><span class="asterisk">✳</span> Infrastructure for agentic AI</span>
+      <h1>Agentic ambition.<br> <span>Operational control.</span></h1>
+      <p class="hero-description">Orchestrate agents, services, and human decisions.<br> Keep the thread from first action to final approval.</p>
+      <div class="actions"><a class="button primary" href="/docs/getting-started/">Get started</a><a class="button outline" href="/platform/">Explore the platform</a></div>
+
+      <section class="wf-demo" id="workflow-demo" aria-label="Interactive example of agent orchestration">
+        <div class="wf-toolbar">
+          <div class="wf-objective"><span class="wf-objective-icon"><svg class="icon" aria-hidden="true"><use href="#branch"/></svg></span><div><span class="wf-kicker">EXAMPLE WORKFLOW</span><strong>Add search to the API</strong></div></div>
+          <div class="wf-toolbar-meta"><span class="wf-simulation">Simulated · no live calls</span><span class="wf-run-state" id="wf-run-state">Ready to run</span></div>
+        </div>
+        <div class="wf-workspace">
+          <div class="wf-canvas">
+            <div class="wf-canvas-heading"><span class="wf-kicker">Agents, tools & you</span><span id="wf-progress">0 / 5 stages complete</span></div>
+            <div class="wf-graph">
+              <svg class="wf-connections" aria-hidden="true"><defs><marker id="wf-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs><path data-edge="plan-build"/><path data-edge="build-validate"/><path data-edge="build-review"/><path data-edge="validate-approve"/><path data-edge="review-approve"/><path data-edge="repair" class="wf-repair-path"/></svg>
+              <button class="wf-node selected" data-node="plan" aria-pressed="true"><span class="wf-node-top"><span class="wf-node-icon"><svg class="icon" aria-hidden="true"><use href="#branch"/></svg></span><span class="wf-node-type">AI agent</span></span><strong>Plan</strong><span class="wf-node-action">Scope the change</span><span class="wf-artifact">plan.md</span><span class="wf-node-status">Ready</span></button>
+              <button class="wf-node" data-node="build" aria-pressed="false"><span class="wf-node-top"><span class="wf-node-icon"><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg></span><span class="wf-node-type">AI agent</span></span><strong>Build</strong><span class="wf-node-action">Work in a branch</span><span class="wf-artifact">search.py</span><span class="wf-node-status">Queued</span></button>
+              <div class="wf-parallel-label">Parallel checks</div>
+              <button class="wf-node" data-node="validate" aria-pressed="false"><span class="wf-node-top"><span class="wf-node-icon"><svg class="icon" aria-hidden="true"><use href="#check"/></svg></span><span class="wf-node-type">Tool</span></span><strong>Test</strong><span class="wf-node-action">Check behavior</span><span class="wf-artifact">test results</span><span class="wf-node-status">Queued</span></button>
+              <button class="wf-node" data-node="review" aria-pressed="false"><span class="wf-node-top"><span class="wf-node-icon"><svg class="icon" aria-hidden="true"><use href="#eye"/></svg></span><span class="wf-node-type">AI agent</span></span><strong>Review</strong><span class="wf-node-action">Inspect the diff</span><span class="wf-artifact">review.md</span><span class="wf-node-status">Queued</span></button>
+              <button class="wf-node wf-gate" data-node="approve" aria-pressed="false"><span class="wf-node-top"><span class="wf-node-icon"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg></span><span class="wf-node-type">Human</span></span><strong>Approve</strong><span class="wf-node-action">Make the call</span><span class="wf-artifact">candidate v2</span><span class="wf-node-status">Queued</span></button>
+              <span class="wf-loop-label"><span aria-hidden="true">↶</span> <span id="wf-loop-text">Bounded repair</span></span>
+            </div>
+            <div class="wf-canvas-footer"><span><svg class="icon" aria-hidden="true"><use href="#layers"/></svg> State & evidence retained</span><span>API agents · MCP tools</span></div>
+          </div>
+          <aside class="wf-inspector" aria-label="Selected workflow step">
+            <div class="wf-inspector-heading"><span class="wf-kicker">INSPECT THE WORK</span><span id="wf-inspector-state">Preview</span></div>
+            <h3 id="inspector-title">Plan the change</h3><p id="inspector-description">A small, reviewable scope for the agent.</p>
+            <div id="wf-evidence"></div>
+            <div class="wf-inspector-footer"><span id="inspector-value">Select a stage to explore</span><a href="/docs/dashboard/#inspect-a-run-and-attempt">Inside the dashboard</a></div>
+          </aside>
+        </div>
+        <div class="wf-timeline">
+          <div class="wf-timeline-heading"><strong>The whole run, retained.</strong><span>Click an attempt to inspect it</span></div>
+          <div class="wf-time-axis"><span></span><div><span>First candidate</span><span>Repair & recheck</span><span>Your decision</span></div></div>
+          <div class="wf-time-row"><span>Plan</span><div class="wf-time-track"><button class="wf-time-bar" data-bar="plan" data-inspect="plan" style="--start:0;--length:12" aria-label="Inspect plan"><span>Plan</span></button></div></div>
+          <div class="wf-time-row"><span>Build</span><div class="wf-time-track"><button class="wf-time-bar" data-bar="build" data-inspect="build" style="--start:14;--length:17" aria-label="Inspect first build"><span>Build</span></button><button class="wf-time-bar wf-repair-bar" data-bar="repair" data-inspect="build" style="--start:51;--length:16" aria-label="Inspect repair"><span>Repair</span></button></div></div>
+          <div class="wf-time-row"><span>Test</span><div class="wf-time-track"><button class="wf-time-bar wf-fail-bar" data-bar="fail" data-inspect="validate" style="--start:33;--length:16" aria-label="Inspect failed tests"><span>Failed</span></button><button class="wf-time-bar" data-bar="validate" data-inspect="validate" style="--start:69;--length:17" aria-label="Inspect passing tests"><span>Passed</span></button></div></div>
+          <div class="wf-time-row"><span>Review</span><div class="wf-time-track"><button class="wf-time-bar" data-bar="review-first" data-inspect="review" style="--start:33;--length:16" aria-label="Inspect first candidate review"><span>v1</span></button><button class="wf-time-bar" data-bar="review" data-inspect="review" style="--start:69;--length:17" aria-label="Inspect repaired candidate review"><span>v2</span></button></div></div>
+          <div class="wf-time-row"><span>Approval</span><div class="wf-time-track"><button class="wf-time-bar wf-approval-bar" data-bar="approve" data-inspect="approve" style="--start:88;--length:12" aria-label="Inspect human decision"><span>You</span></button></div></div>
+        </div>
+        <div class="wf-controls"><p id="demo-status" role="status">One failed check. One repair. Your final decision.</p><div><button class="wf-reset" id="reset-demo" hidden>Reset</button><button class="button primary" id="run-demo">Run example</button></div></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="container section highlights">
+    <div class="section-heading"><div><span class="eyebrow">Let agents do more</span><h2>Keep your hands<br> on the important parts.</h2></div><a class="text-link" href="/platform/">Explore all capabilities</a></div>
+    <div class="story-grid">
+      <a class="story-card" href="/platform/#durability"><div class="story-art state-art" aria-hidden="true"><div class="state-line"><span>Worker interrupted</span><b>Ⅱ</b></div><div class="state-thread"></div><div class="state-line retained"><svg class="icon"><use href="#layers"/></svg><span>State retained</span><b>✓</b></div><div class="state-caption">inspect · reconcile · continue</div></div><h3>Keep the progress.</h3><p>Durable state and explicit recovery when execution is interrupted.</p><span class="card-label">Durable execution</span></a>
+      <a class="story-card" href="/platform/#approvals"><div class="story-art approval-art" aria-hidden="true"><div class="approval-mini"><span class="micro">CANDIDATE READY</span><div><svg class="icon"><use href="#shield"/></svg><strong>Your decision.</strong></div><span class="mini-approve">Review & approve</span></div></div><h3>Make the call.</h3><p>Agents do the work. You approve the exact change and its evidence.</p><span class="card-label">Human control</span></a>
+      <a class="story-card" href="/docs/dashboard/"><div class="story-art evidence-art" aria-hidden="true"><div><span>attempt / 01</span><b>Validation failed</b></div><div><span>attempt / 02</span><b>Checks passed</b></div><div><span>decision</span><b>Evidence retained</b></div></div><h3>See the whole run.</h3><p>Follow every attempt, wait, and decision on an inspectable timeline.</p><span class="card-label">Execution visibility</span></a>
+    </div>
+  </section>
+
+  <section class="container product-showcase" id="inside-loom"><div class="section-heading"><div><span class="eyebrow">Inside Loom</span><h2>Every step. In view.</h2></div><a class="text-link" href="/docs/dashboard/">Explore the dashboard</a></div><div class="product-window"><!-- capture:execution --></div></section>
+
+  <section class="code-teaser container"><div><span class="eyebrow">Built with Loom</span><h2>Your coding agents.<br> <em>A shared game plan.</em></h2><p>Plan. Build. Validate. Review. Approve.</p><a class="button dark" href="/code/">Meet Loom Code</a></div><div class="code-teaser-art" aria-label="Planning, coding, and review agents coordinated by Loom Code"><div class="provider-row"><span>Planner</span><span>Builder</span><span>Reviewer</span></div><div class="teaser-thread"></div><div class="teaser-loom"><svg class="icon"><use href="#mark"/></svg><span>loom code</span></div><div class="teaser-thread"></div><div class="branch-label"><svg class="icon"><use href="#branch"/></svg> loom-code / your-approved-change</div><span class="micro">WORKTREE · BOUNDED LOOPS · HUMAN APPROVAL</span></div></section>
+  <section class="final-cta container"><span class="eyebrow">Keep the thread</span><h2>Put your agents on solid ground.</h2><div class="actions"><a class="button primary" href="/docs/getting-started/">Start building</a><a class="text-link" href="/docs/">Read the docs</a></div></section>
+</main>

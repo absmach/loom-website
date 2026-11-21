@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>v0.1.0 release notes — Loom</title><meta name="description" content="Loom v0.1.0 — 8 October 2026 The first tagged Loom platform release provides workflow coordination for applications that supply their own agents, operations and policies. Applicati"><meta property="og:title" content="v0.1.0 release notes — Loom"><meta property="og:description" content="Loom v0.1.0 — 8 October 2026 The first tagged Loom platform release provides workflow coordination for applications that supply their own agents, operations and policies. Applicati"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/">APIs & MCP</a><a href="/docs/authoring/">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/">Configuration</a><a href="/docs/operations/">Operations & recovery</a><a href="/docs/service-operations/">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/">HTTP API</a><a href="/docs/server/">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/" aria-current="page">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>v0.1.0 release notes</div><article class="prose"><h1 id="loom-v010-8-october-2026">Loom v0.1.0 — 8 October 2026</h1>
+<p>The first tagged Loom platform release provides workflow coordination for
+applications that supply their own agents, operations and policies. Applications
+can embed the engine or use the shared service with independent workers. Jarvis
+will be developed separately; Atomic production migration is deferred.</p>
+<h2 id="included">Included</h2>
+<ul>
+<li>PostgreSQL workflow state, command replay, authorization, dependencies, approvals,
+  bounded loops, named signals, child workflows and conservative effect recovery.</li>
+<li>Elixir SDK, authenticated HTTP service, independent client/worker runtime,
+  worker discovery, accounting budgets and optional OpenTelemetry propagation.</li>
+<li>CLI/MCP authoring tools, schemas, validation, deterministic fixtures, immutable
+  workflow versions, reviewed artifact promotion and deployment diagnostics.</li>
+<li>Phoenix dashboard, local Docker Compose stack and deterministic sample worker.</li>
+<li>IANA timezone cron scheduling, retained timezone rules and explicit DST behavior.</li>
+<li>Opt-in active/standby coordinator failover with PostgreSQL ownership fencing.</li>
+<li>Verified archives, retention, controlled restore, drain and credential rotation.</li>
+<li>Airlock worker/gateway adapter and the existing Loom Code application.</li>
+</ul>
+<p>The engine remains generic. An application's lead-agent prompts, task planning,
+code review and merge rules belong in that application.</p>
+<h2 id="install">Install</h2>
+<p>Check out the tagged repository using credentials with access to it:</p>
+<pre><code class="language-sh">git clone --branch v0.1.0 https://github.com/absmach/loom.git
+cd loom
+python3 scripts/compose.py up
+</code></pre>
+<p>The local stack needs Docker Engine with Compose v2, Python 3 and OpenSSL. It
+builds its own Erlang/Elixir releases and needs no model account or sibling
+repository. Open <code>http://localhost:4116/loom</code>; the authenticated API listens on
+loopback port 4117. See <a href="/docs/getting-started/">the Compose guide</a>.</p>
+<p>For an embedded Elixir application:</p>
+<pre><code class="language-elixir">{:loom_elixir,
+ git: &quot;https://github.com/absmach/loom.git&quot;,
+ tag: &quot;v0.1.0&quot;,
+ subdir: &quot;packages/loom_elixir&quot;}
+</code></pre>
+<p>Commit the application's <code>mix.lock</code>. Keep the full fetched checkout: sibling Loom
+packages and native applications are part of the dependency tree. Separate Hex
+packages and public container images are not published by this release. The
+<a href="/docs/sdk/">SDK guide</a>,
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/examples/service_host/README.md">service example</a> and
+<a href="/docs/airlock/">Airlock adapter</a> describe the other entry
+points. The Airlock adapter additionally needs a compatible Airlock checkout;
+<code>LOOM_AIRLOCK_PATH</code> selects it.</p>
+<p>Qualification uses Elixir 1.20.2, OTP 29 and PostgreSQL 18.6. The declared minimum
+is Elixir 1.17 / OTP 27; a minimum-version test matrix has not been run. PostgreSQL
+configuration currently requires major 18, a writable primary and direct sessions.</p>
+<h2 id="upgrade-and-recovery">Upgrade and recovery</h2>
+<p>This release uses PostgreSQL schema <strong>15</strong>. Before upgrading an existing checkout,
+stop all coordinators and back up the database together with credentials, receipt
+authority and worker journals. Build from the tag, run the explicit migration,
+then start the new release. Runtime startup does not migrate automatically.</p>
+<p>For the local stack, follow <a href="/docs/getting-started/">Compose upgrades</a>. Preserve
+<code>.local/compose</code> and the database volume; do not regenerate credentials against
+retained data. Existing UTC schedules keep their behavior. New timezone schedules
+retain their reviewed rule snapshots; see <a href="/docs/scheduling/">scheduling</a>.</p>
+<p>Binaries supporting only earlier schemas reject schema 15. Rollback requires the matching pre-upgrade backup
+and the normal external-effect reconciliation; changing a Git checkout alone does
+not undo a database migration. Use <a href="/docs/service-operations/">service operations</a>,
+<a href="/docs/storage-lifecycle/">storage recovery</a> and <a href="/docs/high-availability/">HA operations</a>.</p>
+<h2 id="qualification-and-limits">Qualification and limits</h2>
+<p>The release evidence is retained in the
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/internal/qualification/v0.1.0/README.md">v0.1.0 qualification record</a>.
+The earlier feature records cover
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/archive/design/authoring-batch1.md">authoring</a>,
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/archive/design/timezone-batch2.md">timezone scheduling</a>,
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/archive/design/ha-scale-batch3.md">coordinator HA</a> and
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/internal/qualification/batch4/README.md">Atomic contract compatibility</a>.
+Each record identifies its actual tested source and scope.</p>
+<ul>
+<li>Authoring is deterministically qualified. Independent Codex CLI/Claude Code
+  model trials are unrun; no measured autonomous coding or authoring success rate
+  is claimed.</li>
+<li>Live provider cleanup, cancellation and actual usage/cost reconciliation require
+  acceptance in the chosen environment. Synthetic agent/provider fixtures do not
+  establish those guarantees. Atomic rollout and legacy retirement have not occurred.</li>
+<li>HA qualification covers two processes on one machine and one PostgreSQL primary,
+  nine failure/recovery scenarios and a ten-minute load run. It does not establish
+  separate-host redundancy, PostgreSQL promotion, a multi-day soak or arbitrary scale.</li>
+<li>The local Compose dashboard uses demo authentication and loopback bindings. A
+  public deployment must supply its own host authentication and scoped credentials.</li>
+<li>Unknown external effects stay unresolved until evidence supports recovery.
+  Coordinator restart does not make arbitrary external work safe to repeat.</li>
+</ul>
+<p>These limits are recorded follow-up work. They do not prevent applications from
+using this tagged platform through its public interfaces within the tested profiles.</p></article><div class="doc-provenance">From the Loom source · <code>bd7c5c8f</code><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/releases/v0.1.0.md">View source</a></div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/code-reference/"><small>Previous</small><strong>Loom Code reference</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#included">Included</a></li>
+<li><a href="#install">Install</a></li>
+<li><a href="#upgrade-and-recovery">Upgrade and recovery</a></li>
+<li><a href="#qualification-and-limits">Qualification and limits</a></li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>

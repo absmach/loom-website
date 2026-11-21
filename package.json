@@ -1,0 +1,9 @@
+{
+  "name": "loom-website-workspace",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix loom-site run dev",
+    "check": "npm --prefix loom-site run check",
+    "build": "npm --prefix loom-site run build"
+  }
+}

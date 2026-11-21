@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>Troubleshooting — Loom</title><meta name="description" content="Troubleshooting Start with the host&#x27;s current revision, the affected instance/scope/workflow ID, its latest snapshot and a sanitized error. Avoid printing environment dumps, connec"><meta property="og:title" content="Troubleshooting — Loom"><meta property="og:description" content="Troubleshooting Start with the host&#x27;s current revision, the affected instance/scope/workflow ID, its latest snapshot and a sanitized error. Avoid printing environment dumps, connec"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/">APIs & MCP</a><a href="/docs/authoring/">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/">Configuration</a><a href="/docs/operations/">Operations & recovery</a><a href="/docs/service-operations/">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/" aria-current="page">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/">HTTP API</a><a href="/docs/server/">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>Troubleshooting</div><article class="prose"><h1 id="troubleshooting">Troubleshooting</h1>
+<p>Start with the host's current revision, the affected instance/scope/workflow ID,
+its latest snapshot and a sanitized error. Avoid printing environment dumps,
+connection maps, raw provider output or receipt keys. Use the smallest reproduction
+that exercises the failure; a full release qualification is not the first step.</p>
+<h2 id="setup-and-startup">Setup and startup</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check and action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rebar3 release</code> / <code>escriptize</code> produces no Loom client</td>
+<td>Those belonged to the removed standalone application. Use the <a href="/docs/getting-started/">current quickstart</a> or build your host with Mix.</td>
+</tr>
+<tr>
+<td>Missing sibling dependency</td>
+<td>Keep the full repository checkout; SDK/dashboard/code packages depend on <code>apps/</code> and sibling packages. For Git dependencies use a pinned <code>subdir</code>.</td>
+</tr>
+<tr>
+<td>Missing OTP <code>json</code></td>
+<td>Use OTP 27+; the recorded development environment uses OTP 29.</td>
+</tr>
+<tr>
+<td><code>explicit_storage_required</code> / invalid instance options</td>
+<td>Supply <code>storage: {:postgres, pool}</code> or explicit test-only <code>:ets</code>; Mnesia is not selectable.</td>
+</tr>
+<tr>
+<td>Missing database environment in dashboard host</td>
+<td>Start through the preview launcher or supply the host's required PostgreSQL/secret-file settings. The host has no durable fallback.</td>
+</tr>
+<tr>
+<td><code>invalid_postgres_config</code></td>
+<td>Check required keys, numeric bounds and TLS settings. Plaintext <code>:local</code> accepts only literal loopback addresses, not <code>localhost</code>.</td>
+</tr>
+<tr>
+<td>Schema mismatch or missing tables</td>
+<td>Use migration credentials for explicit core migration/runtime grants, plus host business migrations. Runtime credentials cannot repair schema.</td>
+</tr>
+<tr>
+<td>Pool or instance ownership lost</td>
+<td>Inspect PostgreSQL availability and the original host. For the default fail-stop host, restore connectivity and explicitly restart. For opt-in HA, follow the <a href="/docs/high-availability/">ownership/fencing protocol</a>; never start an independent replacement owner.</td>
+</tr>
+<tr>
+<td>Preview initialization says already initialized</td>
+<td>Reuse <code>start</code>/<code>status</code> for that state directory. Use a different empty directory for a new preview.</td>
+</tr>
+<tr>
+<td>Preview rejects filesystem</td>
+<td>Choose persistent disk-backed state; the helper rejects tmpfs, ramfs and overlay.</td>
+</tr>
+<tr>
+<td>Receipt key/identity mismatch</td>
+<td>Restore the original private key and matching manifest from the same deployment. Do not replace them with freshly generated authority.</td>
+</tr>
+<tr>
+<td>Address already in use</td>
+<td>Choose another preview HTTP <code>--port</code>; do not stop an unrelated listener. Database and HTTP ports are separate.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the tutorial's database status, from the repository root:</p>
+<pre><code class="language-sh">python3 scripts/preview_postgres.py status \
+  --state &quot;$PWD/examples/dashboard_host/data/tutorial&quot;
+</code></pre>
+<p>The preview launcher's managed environment deliberately strips inherited Loom
+variables. Use <a href="/docs/configuration/#dashboard-example-environment">host configuration</a>
+for intentional custom settings. <code>prepare</code> is the explicit setup command;
+<code>run</code> does not migrate or seed automatically.</p>
+<h2 id="workflow-and-command-failures">Workflow and command failures</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Meaning and next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>forbidden</code> or a hidden run</td>
+<td>Recheck authenticated context and current host policy. Scope/actor fields alone do not grant access.</td>
+</tr>
+<tr>
+<td><code>stale_revision</code></td>
+<td>Read a new authorized snapshot and review it before constructing a new command.</td>
+</tr>
+<tr>
+<td>Conflicting command replay</td>
+<td>Preserve the original command ID and exact payload. A different request needs a separate intentional identity.</td>
+</tr>
+<tr>
+<td><code>unavailable</code>, timeout or <code>durability: :unknown</code></td>
+<td>A command may have committed. Recover the host/database and inspect or replay the existing receipt.</td>
+</tr>
+<tr>
+<td>Active but not executing</td>
+<td>Inspect dependencies, local capacity, admission/budget reservations and current operation authorization.</td>
+</tr>
+<tr>
+<td>Suspended after restart/failure</td>
+<td>External work may have happened. Inspect the attempt and existing evidence; do not blindly retry.</td>
+</tr>
+<tr>
+<td>Approval rejected</td>
+<td>Confirm the gate is waiting and the host receipt binds its candidate/evidence/policy/revision and current actor.</td>
+</tr>
+<tr>
+<td>Retry unavailable</td>
+<td>Retry requires the exact eligible attempt, verified retry-safe evidence and remaining limits. Suspended alone is insufficient.</td>
+</tr>
+<tr>
+<td>Reservation remains held</td>
+<td>Missing/unknown settlement is not zero usage. Recover host-verified evidence before clearing accounting.</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="/docs/operations/#recovering-interrupted-work">recovery</a> for the complete sequence.
+A successful inspection does not resume a workflow automatically. A cancellation
+acknowledgement is separate from proof that the effect can no longer commit.</p>
+<h2 id="dashboard">Dashboard</h2>
+<p>Missing rows usually warrant checking scope/workspace, UTC creation range, search,
+status filters and authorization. The initial 24-hour range is fixed while polling;
+use <strong>Latest 24 hours</strong> to move it forward. Narrow oversized cohorts rather than
+assuming partial totals are correct.</p>
+<p>If a LiveView does not connect, check the host's <code>/live</code> socket, signed session,
+CSRF setup and packaged JavaScript hooks. Missing styling usually means the
+<code>/loom-assets</code> static mount or versioned stylesheet is absent. Follow all asset
+steps in the <a href="/docs/dashboard-integration/">dashboard integration guide</a>.</p>
+<p>Revoked access clears data on refresh. An event-history expiry notice means the
+cursor predates retained events; recover from a fresh snapshot. It does not mean
+command receipts or the run were deleted. An unavailable artifact belongs to the
+host's artifact storage/download policy.</p>
+<h2 id="coding-agents-and-repositories">Coding agents and repositories</h2>
+<p>Check that the configured executable exists in the host process environment and
+is authenticated. Use the installed CLI's compatible profile; the repository's
+provider fixtures do not guarantee every future version's wire format.</p>
+<p><code>invalid_agent_response</code> means the final response did not satisfy the stage's JSON
+contract. <code>incomplete_agent_response</code> means the stream lacked required completion
+evidence. Earlier valid-looking output does not override a later failure. Check the
+<a href="/docs/coding-workflows/#agent-adapters">agent contract</a> and sanitized process reason/exit status.</p>
+<p>A timeout or output-limit failure can follow worktree changes or charges. Preserve
+the worktree and inspect the exact attempt before another invocation. The process
+guard must compile successfully; there is no unguarded execution fallback.</p>
+<p>If candidate creation or publication fails, check the configured base ref, Git
+identity, worktree state and existing <code>loom-code/&lt;workflow-id&gt;</code> ref. Do not delete
+unrelated branches/worktrees or change a retained candidate just to bypass the
+check. A completed coding workflow publishes a local branch; it does not push,
+merge <code>main</code> or create a pull request.</p>
+<h2 id="reporting-a-reproducible-issue">Reporting a reproducible issue</h2>
+<p>Include the commit, toolchain versions, backend/schema version, affected public
+API/action, expected versus observed result and a sanitized error/receipt identity.
+Describe whether a restart, response loss or permission change preceded it. Provide
+a deterministic small fixture where possible. Keep secrets, private source and raw
+provider transcripts out of reports. Developers can select a focused runner from
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/internal/testing.md">Testing</a> rather than starting the entire matrix.</p></article><div class="doc-provenance">From the Loom source · <code>bd7c5c8f</code><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/troubleshooting.md">View source</a></div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/high-availability/"><small>Previous</small><strong>High availability</strong></a><a href="/docs/sdk/"><small>Next</small><strong>Elixir SDK</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#setup-and-startup">Setup and startup</a></li>
+<li><a href="#workflow-and-command-failures">Workflow and command failures</a></li>
+<li><a href="#dashboard">Dashboard</a></li>
+<li><a href="#coding-agents-and-repositories">Coding agents and repositories</a></li>
+<li><a href="#reporting-a-reproducible-issue">Reporting a reproducible issue</a></li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>

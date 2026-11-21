@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>Coding agents — Loom</title><meta name="description" content="Coding workflows with Loom Code Loom Code is an Elixir application embedded through the same SDK as other Loom hosts. It supplies Git workspace operations, agent planning/code/revi"><meta property="og:title" content="Coding agents — Loom"><meta property="og:description" content="Coding workflows with Loom Code Loom Code is an Elixir application embedded through the same SDK as other Loom hosts. It supplies Git workspace operations, agent planning/code/revi"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/">APIs & MCP</a><a href="/docs/authoring/">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/" aria-current="page">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/">Configuration</a><a href="/docs/operations/">Operations & recovery</a><a href="/docs/service-operations/">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/">HTTP API</a><a href="/docs/server/">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>Coding agents</div><aside class="docs-note reference-note"><strong>Implementation reference, including internal test adapters.</strong><p>The local provider CLI profiles described below are testing infrastructure, not customer integrations. For product setup, use the <a href="/docs/agent-integrations/">API-backed agent integration guide</a>.</p></aside><article class="prose"><h1 id="coding-workflows-with-loom-code">Coding workflows with Loom Code</h1>
+<p>Loom Code is an Elixir application embedded through the same SDK as other Loom
+hosts. It supplies Git workspace operations, agent planning/code/review, validation,
+a candidate commit and gated local publication. Your host supplies its database,
+authentication, repository permissions and agent credentials.</p>
+<h2 id="requirements-and-setup">Requirements and setup</h2>
+<p>Use Linux with <code>/proc</code>, Git and a C compiler (<code>cc</code>, or <code>CC</code>) when building the
+process guard. The compiled guard ships in the release. Install and authenticate
+the chosen coding CLI separately. Running real agent stages can use that account's
+quota; ordinary deterministic tests do not invoke live providers.</p>
+<p>Add <code>{:loom_code, path: "../loom/packages/loom_code"}</code> to your host dependencies.
+Start and own a migrated PostgreSQL pool as described in <a href="/docs/embedding/">Embedding</a>
+and <a href="/docs/configuration/">Configuration</a>. Then supervise one coding instance:</p>
+<pre><code class="language-elixir"># pool, receipt_key and MyApp.CodePolicy are supplied by your host.
+# receipt_key must be stable secret bytes (at least 32 bytes), loaded from
+# private storage, rather than regenerated each boot.
+children = [
+  {Loom.Code,
+   id: &quot;coding&quot;, name: MyApp.Coding,
+   storage: {:postgres, pool},
+   authorization: %{module: MyApp.CodePolicy, options: %{}},
+   coding: %{
+     repositories: %{
+       &quot;backend&quot; =&gt; %{
+         path: &quot;/srv/repos/backend&quot;, base_ref: &quot;main&quot;,
+         checks: [{&quot;mix&quot;, [&quot;test&quot;]}],
+         evaluation_lockfiles: [&quot;mix.lock&quot;]
+       }
+     },
+     workspace_root: &quot;/srv/loom-code/worktrees&quot;,
+     receipt_key: receipt_key,
+     timeout_ms: 300_000,
+     agent: %{module: Loom.Code.CLIAgent, options: %{provider: :codex}}
+   }}
+]
+</code></pre>
+<p>This is a supervision fragment, not a complete host application. Adapt the
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/examples/embedded_host/lib/embedded_host/application.ex">embedded example's lifecycle</a>
+to stop the coding host on database/pool ownership loss. Alternatively,
+<code>Loom.Code.Application</code> can start configured <code>:loom_code, :instances</code>; choose one
+supervision path per instance. Starting the package alone does not configure a
+repository, agent or running coding instance.</p>
+<p>Configure executable/argument pairs for 1–4 validation commands. Shell expansion
+only happens if your host explicitly chooses a shell. Repository aliases resolve
+through this trusted configuration; an objective cannot select arbitrary paths.
+Optional evaluation lockfiles/image digests describe evidence, not an automatically
+provisioned build container.</p>
+<h2 id="submit-an-objective">Submit an objective</h2>
+<p>Construct the context from the signed-in user's current repository access. Its
+<code>scope.resource</code> must match the configured repository alias:</p>
+<pre><code class="language-elixir">context = %{
+  schema_version: 1,
+  scope: %{application: &quot;my-product&quot;, tenant: &quot;acme&quot;, resource: &quot;backend&quot;},
+  actor: %{id: &quot;alice&quot;, authority_ref: &quot;current-host-grant&quot;}
+}
+
+{:ok, %{workflow_id: id}} =
+  Loom.Code.submit(MyApp.Coding, context, &quot;request-123&quot;, &quot;backend&quot;,
+    &quot;Add pagination to the results page and cover it with tests&quot;, max_rounds: 2)
+
+{:ok, snapshot} = Loom.get(MyApp.Coding, context, id)
+</code></pre>
+<p>The policy must validate the actor/grant, not simply trust this map. Objective text
+is 1–8192 bytes; it is a string rather than the old standalone Markdown intake
+format. Use a stable command ID for this product request. Replaying the same request
+must not become an unrelated new coding run.</p>
+<h2 id="execution-and-publication">Execution and publication</h2>
+<p>The finite workflow creates a detached worktree, asks for a plan, then runs
+code → validation → review for up to 1–5 configured rounds (default 2). Later rounds
+carry accepted evidence forward without unnecessary agent calls. Progress guards
+stop repeated candidates or unchanged repair evidence. Reviewers must not edit
+files; edits invalidate that validation/review round.</p>
+<p>Once validation and review succeed, Loom Code creates the candidate commit and
+waits at <code>approval</code>. The host verifies a decision bound to its exact candidate,
+evidence and policy revision:</p>
+<pre><code class="language-elixir"># Use a fresh waiting snapshot and an authentic host approval receipt.
+{:ok, decision} =
+  Loom.Workflow.decision(snapshot, &quot;approval&quot;, &quot;decision-123&quot;, :approve, verified_receipt)
+{:ok, _} = Loom.decide_gate(MyApp.Coding, context, decision)
+</code></pre>
+<p>Loom Code then creates <code>refs/heads/loom-code/&lt;workflow-id&gt;</code> using Git compare-and-swap.
+It does not advance <code>main</code>, push to a remote, open a pull request or merge it.
+Those actions belong to separately authorized host integrations. Inspect the local
+branch and diff using ordinary Git tools or the host's dashboard inspection panels.
+Worktrees and Git objects remain for inspection; branch/path collisions fail rather
+than overwriting unrelated work.</p>
+<h2 id="evidence-and-failure-recovery">Evidence and failure recovery</h2><p>In this local demo, a whitespace test fails on the first implementation and passes after repair. Both validation results remain available for comparison.</p><figure class="product-capture"><a class="capture-open" href="/assets/screenshots/validation-repair.png" data-caption="Failed-to-passed validation comparison" data-capture-width="1088" aria-label="Enlarge screenshot: Failed-to-passed validation comparison"><img src="/assets/screenshots/validation-repair.png" width="2176" height="1428" loading="lazy" decoding="async" alt="Loom comparison of validate-1 and validate-2: the search test check improves from failed to passed, while the diff check remains passed."><span aria-hidden="true">Expand screenshot ↗</span></a><figcaption>The sample retains both results: the search tests improve from failed to passed after repair.<span>Demo workflow data</span></figcaption></figure>
+<p>All coding stages are classified as uncertain mutations: an agent or command may
+have written files or incurred a charge before failing. A timeout, invalid response,
+process loss or revoked completion can suspend the run. Preserve the worktree,
+command identity and receipt key, inspect the failed attempt and external evidence,
+and use only supported explicit recovery. Do not automatically resubmit objectives
+because a response was lost.</p>
+<p>The host's approval policy is distinct from Loom Code's HMAC verification of
+operation results. Persist the operation receipt key across restarts: the config
+can generate one when omitted, which is convenient for disposable tests but cannot
+preserve old receipt authority across boots.</p>
+<p>The <a href="/docs/coding-workflows/#agent-adapters">agent guide</a> explains provider profiles and custom adapters.
+The <a href="/docs/code-reference/">package reference</a> covers activity, inspection,
+artifacts, candidate patches and evidence limits. The <a href="/docs/operations/">operations guide</a>
+explains database and external-state recovery together.</p>
+<h2 id="agent-adapters">Agent adapters</h2>
+<p>The generic Loom engine does not choose a model or invoke an agent CLI. Hosts
+register operations. Loom Code provides <code>Loom.Code.Agent</code> and <code>Loom.Code.CLIAgent</code>
+for coding work; other products can implement their own <code>Loom.Operation</code> modules.</p>
+<h3 id="configure-a-loom-code-provider">Configure a Loom Code provider</h3>
+<p>In trusted <code>coding.agent</code> configuration:</p>
+<pre><code class="language-elixir">%{
+  module: Loom.Code.CLIAgent,
+  options: %{
+    provider: :codex,
+    command: &quot;/opt/bin/codex&quot;,
+    extra_args: [],
+    env: %{}
+  }
+}
+</code></pre>
+<p>Only <code>provider</code> is needed for a named profile; <code>command</code> overrides executable
+lookup. Optional <code>model</code> selects the adapter's configured model argument.
+Choose a model supported by your installed provider/account. Loom does not download
+models, manage logins or verify which model actually served an invocation.</p>
+<p>These are the profiles in this repository, not a promise of compatibility with
+every provider version:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Profile</th>
+<th>Default executable</th>
+<th>Output expected by this adapter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>:codex</code></td>
+<td><code>codex</code></td>
+<td>JSONL with a valid final response and completion marker.</td>
+</tr>
+<tr>
+<td><code>:claude</code></td>
+<td><code>claude</code></td>
+<td>Verbose <code>stream-json</code> with a valid terminal response.</td>
+</tr>
+<tr>
+<td><code>:opencode</code></td>
+<td><code>opencode</code></td>
+<td><code>run --format json</code> with a valid completed response.</td>
+</tr>
+<tr>
+<td><code>:mistral</code></td>
+<td><code>vibe</code></td>
+<td>Streaming output with the profile's final response shape.</td>
+</tr>
+<tr>
+<td><code>:antigravity</code></td>
+<td><code>agy</code></td>
+<td><code>stream-json</code> using the profile's final response shape.</td>
+</tr>
+<tr>
+<td><code>:command</code></td>
+<td>Required <code>command</code></td>
+<td>Direct JSON response; prompt is the final argument.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Provider profiles set their own argument conventions, including permission modes.
+Review <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/packages/loom_code/lib/loom_code/cli_agent.ex">the invocation implementation</a>
+and your installed tool's configuration before granting repository access. Custom
+arguments, executables, environment and credentials must come from trusted host
+configuration. Never accept them from objective text or browser parameters.</p>
+<p>The repository records offline contract tests for all named profiles and a dated
+live Codex check in the <a href="/docs/code-reference/#agents-and-process-cleanup">Loom Code reference</a>.
+That evidence does not establish live compatibility with all later CLI versions.
+Do not invoke a paid/live agent as part of ordinary documentation or unit checks.</p>
+<h3 id="timeline-instrumentation">Timeline instrumentation</h3><p>The deterministic demo agent records its repair attempt, source read, and file update as spans. No model provider is called.</p><figure class="product-capture"><a class="capture-open" href="/assets/screenshots/repair-trace.png" data-caption="Inside a coding repair" data-capture-width="1104" aria-label="Enlarge screenshot: Inside a coding repair"><img src="/assets/screenshots/repair-trace.png" width="2208" height="1010" loading="lazy" decoding="async" alt="Expanded second coding round showing its dependency wait, completed attempt, deterministic repair agent span, reading search.py, and updating query matching."><span aria-hidden="true">Expand screenshot ↗</span></a><figcaption>After a failed whitespace check, the demo agent reads the source and repairs the query. These are recorded spans from the local sample.<span>Demo workflow data</span></figcaption></figure>
+<p>With activity capture configured, Codex and Claude tool lifecycles and complete
+OpenCode tool snapshots can populate the selected attempt's timeline. Claude model
+messages additionally require <code>extra_args: ["--include-partial-messages"]</code>.
+These extra messages count toward the normal process-output limit. Codex/Claude
+rows measure event observation, including delivery and buffering; OpenCode rows
+use producer-reported timestamps. Missing evidence stays unknown. See the
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/archive/design/provider-spans.md">supported mappings and qualification boundary</a>.</p>
+<h3 id="implement-a-custom-agent">Implement a custom agent</h3>
+<pre><code class="language-elixir">defmodule MyApp.CodingAgent do
+  @behaviour Loom.Code.Agent
+
+  @impl true
+  def execute(:plan, request, options) do
+    # Call your service using request.worktree, request.objective and
+    # request.state. Return a bounded plan, at most 1024 bytes.
+    MyApp.AgentService.plan(request, options)
+  end
+
+  def execute(:code, request, options), do: MyApp.AgentService.code(request, options)
+  def execute(:review, request, options), do: MyApp.AgentService.review(request, options)
+end
+</code></pre>
+<p><code>MyApp.AgentService</code> is an integration you implement. Required success shapes are:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plan</td>
+<td><code>{:ok, %{"plan" =&gt; text}}</code>, at most 1024 bytes of plan text.</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>{:ok, json_map}</code>; the CLI adapter specifically expects a <code>"summary"</code> string.</td>
+</tr>
+<tr>
+<td>Review</td>
+<td><code>{:ok, %{"approved" =&gt; boolean, "feedback" =&gt; text}}</code>, at most 1024 bytes of feedback.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Return <code>{:error, reason}</code> for failure. Review inspects the current candidate and
+validation evidence without editing files. Use the supplied worktree; do not switch
+branches, push, merge, publish or change Git configuration from an agent callback.
+The workflow's later candidate and publication stages own those transitions.</p>
+<p>An error can follow external work. Do not retry provider requests secretly inside
+an adapter unless your host has a proven bounded idempotency contract for that work.
+The engine must retain uncertainty rather than accept an old partial response as
+success. Keep error evidence bounded and remove secrets before returning it.</p>
+<h3 id="activity-reports-and-accounting">Activity, reports and accounting</h3>
+<p>Operation options can include engine-owned activity and measurement callbacks.
+Use <code>Loom.Activity.emit/2</code> and <code>Loom.Measurements.report/2</code> according to their SDK
+contracts; the host supplies redaction and grants separate report authority.
+Never emit raw prompts, credentials, private reasoning or provider JSON wholesale.</p>
+<p>The built-in CLI adapter forwards allowlisted lifecycle labels and supported usage
+observations. Codex/Claude attempt measurements require sufficient completed-stream
+evidence. OpenCode step counters do not prove whole-attempt coverage. Unknown
+measurements remain unknown. Configured model labels are separate from reported
+model identities, and neither is a host-verified charge.</p>
+<h3 id="process-behavior">Process behavior</h3>
+<p>Loom Code runs commands through its Linux process guard, with a bounded timeout and
+64 KiB captured output. The helper cleans up descendant processes, including after
+owner loss; it does not sandbox filesystem/network access. Put repository code and
+provider permissions behind the isolation boundary required by your deployment.
+This is a host decision; the engine does not provision remote executors or containers.</p></article><div class="doc-provenance">From the Loom source · <code>bd7c5c8f</code><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/coding-workflows.md">View source</a></div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/embedding/"><small>Previous</small><strong>Embed the engine</strong></a><a href="/docs/runtime-admission/"><small>Next</small><strong>Pools & Airlock</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#requirements-and-setup">Requirements and setup</a></li>
+<li><a href="#submit-an-objective">Submit an objective</a></li>
+<li><a href="#execution-and-publication">Execution and publication</a></li>
+<li><a href="#evidence-and-failure-recovery">Evidence and failure recovery</a></li>
+<li><a href="#agent-adapters">Agent adapters</a><ul>
+<li><a href="#configure-a-loom-code-provider">Configure a Loom Code provider</a></li>
+<li><a href="#timeline-instrumentation">Timeline instrumentation</a></li>
+<li><a href="#implement-a-custom-agent">Implement a custom agent</a></li>
+<li><a href="#activity-reports-and-accounting">Activity, reports and accounting</a></li>
+<li><a href="#process-behavior">Process behavior</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>

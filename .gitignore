@@ -1,0 +1,15 @@
+# Local workspace and retired hosting metadata
+.agents/
+.aws/
+.codex/
+loom-site/.openai/
+
+# Local dependencies and caches
+node_modules/
+__pycache__/
+.venv/
+.DS_Store
+*.zip
+.env
+.env.*
+!.env.example

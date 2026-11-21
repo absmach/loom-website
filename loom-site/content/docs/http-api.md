@@ -1,0 +1,607 @@
+# HTTP application and administration API v1
+
+This reference covers application, administration, worker, lifecycle and authoring
+APIs. Setup is in the [package guide](README.md); the
+[OpenAPI 3.1 document](priv/openapi.json) is the complete route and request-schema
+catalogue. No endpoint bypasses native authorization. Two client subscription
+consumers build on existing read routes. Check the machine catalogue with
+`python3 scripts/generate_service_openapi.py --check`.
+Response projections are deliberately extensible objects; the contracts below and
+the public SDK describe their native evidence/coverage fields. The specification
+does not promise that generated clients can infer every projection's concrete type.
+
+## Wire and compatibility conventions
+
+- `/v1` selects the wire contract. JSON replies use string keys and native result
+  projections, including `schema_version: 1` where supplied by the engine. Native
+  `:null` values become JSON `null`, not the string `"null"`.
+- Authentication resolves one trusted application/tenant/resource scope per
+  credential. All reads recheck the corresponding native action; list membership
+  and cursor possession confer no access. Query fields cannot select trusted scope.
+- Sensitive administration/reporting routes additionally require explicit service
+  roles supplied by the credential resolver. Worker-only credentials use the separate
+  worker routes described below and cannot call application routes.
+  Production hosts must provide action-specific policies, not an allow-all policy.
+- GET options are URL-encoded parameters. `session`, `types` and `metrics` contain one JSON
+  value each; the client encodes maps/lists automatically. Booleans are exactly `true`/`false`,
+  integers are unsigned decimal JSON-safe values, and enum names use the spellings
+  below. Unknown/duplicate names, malformed percent encoding and array-style names
+  are rejected. The query decoder accepts at most 8192 bytes; the HTTP server may
+  impose a smaller total request-target limit before routing.
+- POST schemas reject unknown/missing fields, including declared nested objects;
+  POST URLs accept no query parameters. Client commands use stable
+  IDs and exact reviewed revisions/evidence. Neither the server nor client replaces
+  stale revisions or creates fresh command identities after a transport failure.
+- Clients must tolerate additional response fields, but treat unknown error codes
+  as errors. Incompatible field/identity changes require a new API major version.
+  New optional request fields must be explicitly supported by the target server;
+  check `GET /v1/capabilities` before depending on additions. Older servers can
+  return 404; callers must explicitly choose a compatible fallback or fail.
+- Queries are observations of current authorized state, not immutable snapshots.
+  Preserve freshness, unknown/omitted coverage and cursor-expiry fields. Do not infer
+  execution success, zero usage or stopped workers from missing evidence.
+
+## Implemented reads
+
+| Client method | GET route | Native SDK call |
+| --- | --- | --- |
+| `list(client, options)` | `/v1/runs` | `Loom.list/3` |
+| `get(client, run)` | `/v1/runs/:run` | `Loom.get/3` |
+| `events(client, run, options)` | `/v1/runs/:run/events` | `Loom.events/4` |
+| `attempts(client, run, options)` | `/v1/runs/:run/attempts` | `Loom.attempts/4` |
+| `attempt(client, run, step, attempt)` | `/v1/runs/:run/steps/:step/attempts/:attempt` | `Loom.attempt/5` |
+| `activity(client, run, step, attempt, options)` | `/v1/runs/:run/steps/:step/attempts/:attempt/activity` | `Loom.activity/6` |
+| `spans(client, run, step, attempt, options)` | `/v1/runs/:run/steps/:step/attempts/:attempt/spans` | `Loom.spans/6` |
+| `child_runs(client, run, step, attempt, options)` | `/v1/runs/:run/steps/:step/attempts/:attempt/child-runs` | `Loom.child_runs/6` |
+| `sessions(client, options)` | `/v1/sessions` | `Loom.sessions/3` |
+| `aggregate(client, options)` | `/v1/run-aggregates` | `Loom.aggregate/3` |
+| `history(client, options)` | `/v1/run-history` | `Loom.history/3` |
+| `attention(client, options)` | `/v1/attention` | `Loom.attention/3` |
+| `event_feed(client, options)` | `/v1/events` | `Loom.event_feed/3` |
+| `scheduled_runs(client, options)` | `/v1/scheduled-runs` | `Loom.scheduled_runs/3` |
+| `bulk_result(client, command)` | `/v1/bulk-commands/:command` | `Loom.bulk_result/3` |
+| `schedule(client, id)` | `/v1/schedules/:id` | `Loom.schedule/3` |
+| `schedules(client, options)` | `/v1/schedules` | `Loom.schedules/3` |
+| `schedule_history(client, id, options)` | `/v1/schedules/:id/history` | `Loom.schedule_history/4` |
+| `schedule_result(client, command)` | `/v1/schedule-commands/:command` | `Loom.schedule_result/3` |
+
+`get` and `attempt` accept no query parameters. Attempt identity includes the run,
+step and attempt; a real attempt presented under the wrong run/step returns 404.
+Reads never dispatch work or alter workflow outcomes. Child reads expose existing
+declared relationships; child submission is described below. Child joins and remote
+worker execution remain separate work.
+
+### Run listing
+
+| Option | Type/bound | Default or behavior |
+| --- | --- | --- |
+| `limit` | Integer 1–100 | 50 |
+| `after_id` | Text, at most 256 bytes | Empty; ascending workflow-ID order |
+| `order` | `workflow_id` or `created_desc` | `workflow_id` |
+| `cursor` | Text, at most 1024 bytes | Empty; opaque cursor for `created_desc` |
+| `search` | Text, at most 256 bytes | Native search filter |
+| `status` | `running`, `waiting_for_approval`, `cancelling`, `completed`, `failed`, `rejected`, `cancelled`, `suspended` | All readable statuses |
+| `created_from_unix_ms`, `created_before_unix_ms` | Integer 0–9007199254740991 | Supply both; half-open range, start before end |
+| `scan_limit` | Integer 1–200000 | 10000; bounds candidates before filtering |
+| `include_execution` | Boolean | false |
+| `execution_scan_limit` | Integer 1–200000 | 10000 |
+| `include_usage` | Boolean | false |
+| `attempt_scan_limit` | Integer 1–200000 | 10000 |
+| `include_contributors` | Boolean | false; contributor pages accompany usage |
+| `contributor_limit` | Integer 1–100 | 25 |
+| `contributor_cursor` | Text, at most 1024 bytes | Empty |
+
+Replies include `workflows`, `next_cursor`, `has_more` and `aggregate`. For ID order,
+pass `next_cursor` back as `after_id`. For newest-first order, pass it as `cursor`
+with the original filters. Stop when `has_more` is false. Reusing a newest-first
+cursor with different scope or filters returns `invalid_cursor` (422).
+
+Both collection `list` and per-run `read` permission apply. Hidden runs are absent
+from summaries and aggregates. Optional execution/usage projections preserve their
+own availability/freshness/coverage statuses; unknown usage remains unknown. Shared
+capacity observations additionally require their existing administrative permission.
+A query limit error is not a successful partial total. See the
+[SDK contract](../loom_elixir/lib/loom.ex) for contributor snapshot semantics.
+
+### Discovery and summaries
+
+All six discovery routes require current `list` and per-run `read` authority.
+Opaque cursors belong to their original route, scope, caller and filter set.
+Never interpret a scan-limit failure as a successful partial count.
+
+| Method | Options and bounds | Projection |
+| --- | --- | --- |
+| `sessions` | `session` optional JSON object with `namespace` and `id` (nonempty text, each ≤256 bytes); `cursor` ≤1024 bytes; `limit` 1–100, default 20; `scan_limit` 1–10000 | `sessions` or, for a specified session, `workflows`; readable totals and freshness |
+| `aggregate` | Required `created_from_unix_ms` and `created_before_unix_ms`; all list options except `after_id`, `limit`, `order`, `cursor` | Counts and requested usage/execution projections over the complete readable cohort |
+| `history` | Required `from_unix_ms`, `before_unix_ms`, `bucket_ms`; optional `search`, `status`, `scan_limit` as for list | Terminal runs bucketed by finish time; at most 120 half-open buckets, explicit unknown timing coverage |
+| `attention` | `kind`: `all`, `approval_needed`, `outcome_unknown`, `recovery_required`, `cleanup_unconfirmed`, `capacity_blocked`, `budget_blocked`; `cursor` ≤1024 bytes; `limit` 1–100, default 20; `scan_limit`, `attempt_scan_limit` 1–10000 | Readable issues and counts; classification confers no command authority |
+| `event_feed`, `scheduled_runs` | `cursor` ≤1024 bytes; `limit` 1–100, default 20; `search`, `type` ≤256 bytes; `scan_limit`, `event_scan_limit` 1–10000 | `entries`, counts and cursor metadata from retained evidence |
+
+Session membership is declared by the product, not inferred. `submit` accepts an
+optional `session: {"namespace":"chat","id":"conversation"}` and separately checks
+`correlate_session` authority. Session identity contributes to submission replay
+identity. A session with no readable members returns 404. Its cursor binds retained
+revisions; changed evidence or visibility can return `stale_cursor` (409).
+
+`scheduled_runs` observes delayed run work such as scheduled retries; recurring
+templates are queried through `schedules`. `event_feed` queries across readable runs;
+per-run `events` additionally accepts `types`, a JSON array of 1–16 nonempty type
+names, each at most 256 bytes. Event filtering preserves durable sequence cursors
+for both JSON and bounded SSE replay. Keep filters fixed when continuing a feed.
+
+### Attempts and execution evidence
+
+Attempt history accepts `limit` (1–100, default 40), `cursor` (up to 1024 bytes),
+`include_waits` (boolean, default false) and `attempt_scan_limit` (1–10000,
+default 10000). Replies contain `rows`, `total_rows`, `total_attempts`, timing
+coverage and opaque `next_cursor`/`previous_cursor`; a terminal cursor is null.
+Keep page size and wait mode fixed when replaying cursors. Changed membership
+returns `stale_cursor` (409); an invalid or differently bound cursor returns 422.
+
+`attempt` returns bounded input/output/log evidence and existing measurement,
+attribution and accounting projections. It does not expose private receipt bodies
+or invent provider usage. Host capture/redaction remains authoritative.
+
+`activity`, `spans` and `child_runs` accept `after_sequence` (default 0) and `limit`
+(1–64, default 64). Use each page's `next_cursor` only for the same run/step/attempt
+and evidence kind. Responses preserve their native coverage/retention/ahead-cursor
+flags; an empty page is not proof that no activity occurred.
+
+Activity entries are retained redacted records. Spans are explicit model/tool
+observations, not billing receipts. Child runs recheck each child's read authority;
+an inaccessible child retains only its ordinal and `availability: "unavailable"`,
+withholding its identity and content.
+
+## Recovery commands
+
+The following methods take `(client, run_id, command)` and use POST. Bodies contain
+`command_id` and the exact reviewed `expected_revision`; the run identity comes
+only from the path. Do not include native `schema_version`, `workflow_id` or context.
+Identifiers are nonempty strings of at most 256 bytes. Revisions are nonnegative
+JSON-safe integers. Each route checks its corresponding native action, also on replay.
+
+| Method / route suffix under `/v1/runs/:run` | Additional required fields | Meaning |
+| --- | --- | --- |
+| `retry` / `/retry` | `step_id`, `attempt_id` | Explicit retry using verified retry-safety evidence |
+| `reconcile` / `/reconcile` | `step_id`, `attempt_id` | Request authoritative inspection; does not resume execution |
+| `cancel_effect` / `/cancel-effect` | `step_id`, `attempt_id` | Ask the operation adapter to stop an external effect; acceptance is not cleanup proof |
+| `resume` / `/resume` | None | Explicitly continue a run after its recovery preconditions are satisfied |
+| `schedule_retry` / `/schedule-retry` | `step_id`, `attempt_id`, `not_before_unix_ms` | Record one delayed retry intent; absolute positive JSON-safe UTC milliseconds |
+| `cancel_retry` / `/cancel-retry` | `schedule_command_id` | Cancel the referenced delayed retry intent |
+
+Inspect `get` and its `continuation` projection to discover eligibility and the
+current revision. Commands preserve the original run deadline, limits and effect
+safety. Neither a fresh command ID nor a later revision bypasses retry eligibility.
+Identical replay returns the recorded receipt; it does not rearm a cancelled delay
+or repeat an already accepted inspection/cancellation. Inspect subsequent state to
+learn asynchronous outcomes. Initial submit/cancel/gate body examples remain in the
+[package guide](README.md).
+
+## Bulk controls
+
+`bulk_cancel(client, command)` and `bulk_retry(client, command)` POST to
+`/v1/bulk/cancel` and `/v1/bulk/retry`. Both require `command_id`, `reason` (text,
+at most 4096 bytes) and `targets` (1–20 distinct explicit targets):
+
+```json
+{"command_id":"cancel-batch-1","reason":"Reviewed cancellation","targets":[
+  {"workflow_id":"wf-...","expected_revision":12}
+]}
+```
+
+Retry targets additionally require `step_id` and `attempt_id`. Unknown fields in
+targets are rejected. The engine checks `bulk_cancel`/`bulk_retry`, then each item's
+normal command authority and reviewed revision. A batch is not an atomic transaction:
+`results` and `counts` distinguish `accepted`, `rejected`, `pending` and `withheld`.
+Current per-run read authority determines which outcomes are visible. A target's
+submitted identity may remain in a withheld row; its outcome is hidden.
+
+Target order does not change identity. Changing the target set, reason, operation or
+reviewed evidence under an existing command ID conflicts. Receipts bind the original
+actor and exact scope. `bulk_result` requires `read_bulk`; another actor receives 404.
+Receipt reads are passive. Explicitly resubmit the identical command to advance
+pending items; neither reading a receipt nor restarting the service drives a batch.
+
+## Recurring schedules
+
+Schedules are immutable workflow/input templates referencing trusted registration.
+Their execution uses the bounded native scheduler with fixed UTC intervals or
+IANA-timezone cron expressions. Registered operations may execute locally or through
+remote workers. The immutable overlap policy controls concurrent occurrences; see
+[Scheduling](../../docs/scheduling.md) for DST and retained timezone rules.
+
+| Method | POST route | Required body |
+| --- | --- | --- |
+| `create_schedule(client, command)` | `/v1/schedules` | `command_id`, `schedule_id`, `workflow`, `version`, `input`, `reason`, `start_at_unix_ms`, `timezone`, `misfire`, `misfire_grace_ms`, `enabled`, exactly one of `interval_ms` / `cron` |
+| `set_schedule(client, id, command)` | `/v1/schedules/:id/set` | `command_id`, `expected_revision`, `enabled`, `reason` |
+| `trigger_schedule(client, id, command)` | `/v1/schedules/:id/trigger` | `command_id`, `expected_revision`, `reason` |
+
+`workflow`/`version` must be allowlisted for the principal and registered by the host;
+the API accepts no executable definition. `input` is bounded JSON, preserving nulls.
+`timezone` must be `"UTC"` for intervals, or a bundled IANA name for cron;
+`enabled` is a boolean; `misfire` is `"skip"` or `"coalesce"`. `interval_ms` is
+1000–31536000000; `cron` is a numeric five-field expression (≤256 bytes). `start_at_unix_ms` is a positive JSON-safe integer;
+`misfire_grace_ms` is 0–31535999999, subject to native schedule validation. `reason`
+is text ≤4096 bytes. The current engine bounds stored templates at 128 per instance.
+
+Creation and changes require `manage_schedules`; manual triggers require
+`trigger_schedule`. Automatic occurrences check current `run_schedule` and submission
+authority through the host's native policy using retained creator context. The policy
+must resolve retained `authority_ref` against current grants; HTTP authentication is
+not rerun by the scheduler. Creation's workflow allowlist check alone cannot enforce
+later revocation. Hosts must retain immutable registered operations/versions required
+by stored templates.
+
+`set_schedule` changes enabled state with an exact revision; it does not replace the
+template or cancel already submitted workflows. A manual trigger can fire a paused
+template without enabling its timer. Occurrences have stable submission identities
+and separate history statuses such as `accepted`, `blocked`, `skipped` or `pending`.
+An accepted schedule command is not proof of a completed workflow. Read occurrence
+history and then the referenced run.
+
+Schedule reads require `read_schedule`; listing additionally requires `list_schedules`.
+`schedule` accepts no query parameters.
+`schedules` accepts `after_id` (≤256 bytes, default empty) and `limit` (1–100,
+default 50), returning `schedules`, `next_cursor` and `has_more`. Pass `next_cursor`
+back as `after_id`. `schedule_history` accepts `after_sequence` (default 0) and
+`limit` (1–100, default 50), returning `occurrences` and sequence cursor metadata.
+`schedule_result` accepts no options and returns the original actor's command
+receipt under current read authority; a different actor or scope receives 404.
+Replay of create/set/trigger still requires the command's current permission.
+
+## Service roles and capability discovery
+
+The trusted resolver may include `roles: [:application, :operator, :accounting,
+:reporter]`, selecting only the roles that credential actually holds. Omission
+defaults to `[:application]`; empty/unknown roles fail authentication. Roles are
+never accepted in a body, header override or query. Native per-action policy is
+still checked, including on exact replay and receipt reads.
+
+| Role | Additional routes it permits |
+| --- | --- |
+| `application` | No extra sensitive routes; ordinary scoped routes rely on native policy |
+| `operator` | Capacity, outstanding-capacity and instance telemetry |
+| `accounting` | Instance budget settings and verified usage corrections |
+| `reporter` | Host-reported attempt evidence |
+
+Roles may be combined. An operator does not implicitly become an accountant or
+evidence reporter. Role checks gate these routes; the host must also enforce native
+permissions in optional projections and background work. For example, deny native
+`observe_capacity` to application callers if list/aggregate execution summaries must
+withhold shared ceilings. A role alone never verifies a provider receipt.
+
+`capabilities(client)` calls `GET /v1/capabilities` without options. It returns
+`schema_version: 1`, `api_version: "1"`, sorted `methods`, `features`,
+`scope_mode: "credential"` and `authorization: "native_policy_required"`.
+The method list reflects supported APIs filtered by service role, not a grant of
+native authority or a promise that data/providers are available. Feature names are
+`session_correlation`, `event_type_filters`, `sse_pages`, `activity_sse_pages`.
+Scope delegation remains credential-based: the host issues/resolves a credential
+for each authorized exact scope. A request cannot choose another tenant/resource.
+
+## Instance administration
+
+These settings are shared by **all scopes in an instance**, despite scoped command
+receipts. They do not create account quotas, named pools or remote worker capacity.
+
+| Client family | GET/POST route | POST fields | Native read/write permission |
+| --- | --- | --- | --- |
+| `capacity`, `set_capacity`, `capacity_result` | `/v1/admin/capacity` | `command_id`, `expected_revision`, `reason`, `max_workers` (0–1024) | `observe_capacity` / `manage_capacity` |
+| `outstanding_capacity`, `set_outstanding_capacity`, `outstanding_capacity_result` | `/v1/admin/outstanding-capacity` | Same common fields, `max_outstanding` (0–1000000 or null) | `observe_capacity` / `manage_outstanding_capacity` |
+| `budget`, `set_budget`, `budget_result` | `/v1/admin/budget` | Same common fields, `budget_microunits` (0–9007199254740991 or null) | `observe_budget` / `manage_budget` |
+
+Reads take only `client`; writes take `(client, command)`. Each receipt method takes
+`(client, command_id)` and GETs the family route plus `/commands/:command_id`.
+GETs accept no query fields. Reasons are nonblank text up to 4096 bytes. Settings
+and command receipts persist; a replay returns its original receipt without restoring
+an older limit. Different actors/scopes cannot read one another's receipts.
+
+Zero worker capacity pauses starts while active work drains. Outstanding capacity
+limits admissions; null is unlimited. A lower ceiling does not cancel admitted work.
+Budget is cumulative execution accounting: null disables new checks but preserves
+charges and liabilities. Raising a limit neither retries failed work nor resets
+spend. Product prices, entitlements and Stripe remain outside Loom.
+
+## Reported evidence, accounting corrections and visibility
+
+`report_attempt(client, run, step, attempt, command)` POSTs to the attempt path plus
+`/reports`. It requires reporter role and native `report_attempt`. Body fields are
+`command_id`, `expected_revision` (the attempt report revision, initially 0),
+nonblank `reason` (≤512 bytes), and optional `measurements`/`attribution`. Omission
+retains the previous value; supplied fields replace absolute values.
+
+```json
+{"command_id":"final-report","expected_revision":0,"reason":"Final model counts",
+ "measurements":{"status":"reported","counters":[
+   {"name":"input_tokens","unit":"tokens","value":120}
+ ]},
+ "attribution":{"status":"reported","identities":[
+   {"kind":"model","name":"fixture-model","source":"gateway"}
+ ]}}
+```
+
+Measurement status is `reported`, `not_applicable` or `unknown`; `reported` requires
+1–16 counters and the other statuses require an empty array. Metric names must be
+unique. Names/units and identity kinds match `[a-z0-9._-]+`, length 1–64 bytes.
+Counters are nonnegative JSON-safe integers. Attribution uses the same status
+names and requires 1–8 distinct identities for `reported`, otherwise none; `name`
+must be nonblank and, like optional `source`, is ≤160 bytes. At least one of
+measurements/attribution must be supplied; the encoded native report is bounded
+at 8192 bytes. Nested wire
+objects omit `schema_version`; the server inserts it. Reports never settle charges
+or execution outcomes. Up to 32 report revisions are retained. Replay returns the
+same revision with `duplicate: true`; a changed command returns `command_conflict`.
+
+`measurements(client, run, metrics, options)` GETs `/v1/runs/:run/measurements`.
+`metrics` is 1–16 `{name, unit}` objects, encoded as one JSON query value. Options:
+`attempt_scan_limit` (1–10000), `include_contributors` (boolean),
+`contributor_cursor` (≤1024 bytes), `contributor_limit` (1–100). Current native read
+permission applies. Missing/conflicting observations preserve unknown totals;
+contributor pages preserve snapshot-change semantics. Child usage is not summed.
+
+`correct_usage(client, run, step, attempt, command)` POSTs to the attempt path plus
+`/usage-corrections`. Accounting role and native `correct_usage` are required. Body:
+`command_id`, `expected_revision` (reviewed workflow revision),
+`expected_usage_microunits`, replacement `usage_microunits` (both nonnegative
+JSON-safe integers), `receipt_ref` (nonempty ≤256 bytes), `reason` (≤512 bytes).
+The host must verify the correction receipt against the original effect and command.
+This corrects already verified usage; it does not infer usage from token reports.
+Attempt evidence retains the original charge and correction history while withholding
+private receipt references and correction reasons.
+
+`executors`, `resources` and `telemetry` take only `client` and GET their names
+under `/v1/`. No query fields are accepted. Inventory/resource routes preserve native
+scope, per-row visibility, freshness, unavailable/not-configured statuses and bounds.
+They do not register workers or grant execution authority. Telemetry requires operator
+role plus `observe_telemetry`; it observes opt-in instance counters, resets at restart,
+and is not a durable billing ledger. Native `observe_executors`/`observe_executor`
+and `observe_resources`/per-resource checks remain authoritative.
+
+## Child submission
+
+`submit_child(client, run, step, attempt, command)` POSTs to the parent attempt's
+`/child-runs` route. Use the normal submission body, optionally adding `span_id`
+for a retained parent span. Caller-supplied `parent_run`, scope and context fields
+are rejected. The parent must be an authorized active attempt in the same exact
+scope; link and child creation commit atomically. At most 64 children are retained
+per attempt. Exact replay recovers the original child even after the parent finishes.
+New submissions against a finished parent fail. Children are independent workflows:
+this adds no automatic join, cancellation propagation or shared budget aggregation.
+
+## Acknowledged SSE consumers
+
+`subscribe(client, run, options)` and
+`subscribe_activity(client, run, step, attempt, options)` start linked temporary
+client processes. They use the existing event/activity read routes with
+`Accept: text/event-stream`. No server-side subscription record is created.
+Startup validates options; HTTP authentication/read failures arrive asynchronously.
+
+Event SSE pages retain per-event `id`, `event` and JSON `data`, then include one
+`event: loom_page` frame containing page metadata without `events`. Activity sends
+one `event: loom_activity_page` frame with the complete activity projection.
+Connections close after a page. Reserved metadata frames carry no event ID.
+The client requires complete metadata and ordered sequence IDs; truncated or malformed
+pages fail without advancing the acknowledged cursor. Page bodies are capped at 1 MiB
+while streaming successful responses; OTP handles non-success response buffering.
+
+Consumers send `{:loom_events, pid, events, cursor}` or
+`{:loom_activity, pid, page}`. Process/deduplicate and durably store the cursor,
+then call `Loom.Client.Subscription.ack(pid, cursor)` **from the subscriber process**.
+Only one page may be outstanding; there is no fetching while awaiting acknowledgement.
+Activity delivers the initial empty page as well, so capture metadata is observable.
+Use `Loom.Client.Subscription.stop(pid)` to cancel the consumer and in-flight read;
+subscriber death also stops it. Neither action cancels a workflow.
+
+Options: `subscriber` (default caller), `after_sequence` (default 0), `limit`
+(events 1–100/default 100; activity 1–64/default 64), `interval` (10–60000 ms/default
+250). Events also accept `types`. Transient GET failures (transport, 429, 502, 503,
+504) reconnect with capped exponential delay: `retry_min` (10–60000 ms/default 250),
+`retry_max` (at least minimum, at most 60000/default 30000), `max_retries` (0–16/default
+8). Each retry sends `{:loom_subscription_retry, pid, details}`. Successful pages
+reset the consecutive failure count. Commands are never automatically retried.
+
+Final errors send `{:loom_subscription_error, pid, error}` and stop normally.
+Expired/ahead event cursors retain HTTP error bounds. Activity gaps/ahead cursors
+stop with `reason: :cursor_recovery_required` and the observed page. Read a fresh
+snapshot or retained bounds and deliberately start a new consumer; no automatic
+gap skipping occurs. Only processed cursors belong in durable application storage;
+the consumer's cursor is volatile. Reconnects can redeliver data, and previously
+delivered data cannot be retracted after permission revocation.
+
+## Errors
+
+Errors are `{"schema_version":1,"error":{"code":"..."}}`. Validation errors may
+add a bounded `path` array and scalar `reason`. Event cursor errors can include
+`oldest_cursor` and `latest_cursor`. Arbitrary native diagnostics, exception terms,
+policy details and unknown submitted field names are not reflected in responses.
+
+| HTTP status | Meaning/examples |
+| --- | --- |
+| 401 | Missing/invalid credential; `WWW-Authenticate: Bearer` |
+| 403 | Authenticated caller lacks the required native action |
+| 404 | Run/attempt not found in the trusted scope; wrong run/step binding |
+| 409 | `idempotency_conflict`, `command_conflict`, `stale_revision`, `stale_cursor`, `cursor_expired`, `cursor_ahead` |
+| 413 / 415 | Oversized POST body / unsupported POST media type |
+| 422 | `invalid_request`, `invalid_input`, `invalid_cursor`, `query_limit_exceeded`, other rejected native requests |
+| 503 | Instance unavailable or restarting |
+
+For cursor recovery, read the current snapshot and deliberately restart the
+applicable query. Do not silently skip retained-history gaps. An HTTP timeout on a
+command leaves its outcome unknown; replay the identical command and scope.
+
+## Remote worker protocol
+
+Worker credentials have exactly `roles: [:worker]`; combining that role with
+application/operator roles is rejected. They can access capabilities and the seven
+worker routes only. Application/operator credentials cannot call worker routes.
+Native `worker_discover`, `worker_pending`, `worker_claim`, `worker_start`, `worker_heartbeat`,
+`worker_complete` and `worker_status` actions remain mandatory, including replay.
+Claim/start/renew also require the original submitting context's current execute,
+retry and repair grants.
+
+All routes below use `POST /v1/worker/<action>`. Unlike workflow administration,
+these requests bind the original attempt and claim rather than a changing workflow
+revision. Worker identity comes from the authenticated actor, never a body field.
+
+| Action | Required JSON fields | Result |
+| --- | --- | --- |
+| `discover` | `operations`: 1–32 `{operation, version}` objects; optional `after_id`, `limit` (1–64) | Scoped live candidates across workflows, `after_id` and `scan_complete` |
+| `pending` | `workflow_id` | Unclaimed live attempts for this known workflow |
+| `claim` | `workflow_id`, `attempt_id`, `claim_id` | Frozen envelope and lease deadline; exact replay returns original receipt |
+| `start` | Same identity | Permission to start until returned lease deadline; replay does not extend it |
+| `heartbeat` | Same identity, positive `sequence` | Lease deadline, `server_time_unix_ms` and `cancel_requested`; duplicate sequence returns original reply |
+| `complete` | Same identity, `outcome`, `output`, `receipt_ref`; optional `usage_microunits` | Durable evidence receipt; `requires_reconciliation` is true if already interrupted |
+| `status` | Same identity | Current mailbox state, lease deadline, cancellation flag and completion presence |
+
+Outcomes are `completed`, `failed`, `cancelled`, `uncertain`. The service constructs
+the result's correlation fields from its frozen intent; clients cannot override
+operation identity, generation, digest, scope or deadline. Receipt assertions still
+need the application's completion/reconciliation policy before settling an effect
+or accounting. The usual 128 KiB request limit and native output limit both apply.
+JSON nulls are preserved. Unknown fields and invalid enums are rejected without
+creating atoms. `claim_conflict`, `lease_expired`, `stale_sequence` and conflicting
+completion replay return 409. Completing before start returns 422.
+
+Leases last at most 30 seconds and never extend the original operation deadline.
+A lost response means replay the exact claim, start, heartbeat sequence or completion;
+never create another effect. Check the returned deadline even on replay. A completion
+receipt says the evidence was recorded, not that a graph advanced. A later restart,
+cancellation or lease expiry can require reconciliation despite an earlier live
+receipt. New heartbeat sequences report current cancellation; old sequence replay is
+an immutable receipt and must not be treated as a fresh cancellation observation.
+
+There is no automatic reassignment. Expiry suspends the attempt. Restart defaults
+to explicit recovery. Late completion remains available to `reconcile`, then
+`resume` when eligible. `cancel_effect` records cancellation intent; only a verified
+worker result establishes cleanup. Live completion advances dependencies.
+
+### Discoverable workers and reattachment
+
+Discovery scans at most `limit` candidate attempts, default 32, within the exact
+credential scope. Operation/version filters and native `worker_pending` checks may
+produce an empty page with more candidates remaining. Continue from `after_id`
+until `scan_complete`, then restart from the empty cursor to observe new work.
+Discovery is observational; claim/start/renewal independently check authority.
+Self-advertised operation filters grant no execution permission.
+
+Configure the instance with `remote: %{max_outstanding: 64, recovery: :reattach,
+cancel_grace_ms: 8000}` as needed. The remote ceiling is 1–1024 (default 64),
+independent of local execution slots. Held uncertain attempts count toward it;
+existing overall outstanding and budget limits still apply. Saturation follows
+normal admission denial/hold behavior, without a fairness guarantee.
+
+Recovery defaults to `:explicit`. Opt-in `:reattach` must be recorded at workflow
+submission and still enabled at restart. Only compatible remote-only workflows
+(with optional gates), current native `reattach` authority, an unexpired workflow,
+and valid live attempts or timely recorded results qualify. Reattachment restores
+watchers for the same attempt identities and reservations. Ineligible workflows
+retain conservative suspension and explicit recovery.
+
+Cancellation grace is 0–30000 milliseconds, default zero. It allows verified cleanup
+to settle while cancelling and never extends the original lease. No observed result
+means uncertainty. Independent worker supervision and receipt recovery are available
+in [`Loom.Client.Worker.Runtime`](../loom_client/README.md#supervised-runtime).
+The current host requires schema 15. Worker presence, named pools, resource fences
+and tracing are implemented; the [original fleet design](../../docs/archive/design/worker-fleet-plan.md)
+records the initial recovery rationale.
+
+
+### Multi-scope worker credentials
+
+A worker principal may carry `scopes`: 1–64 further exact scopes
+(`application`, `tenant`, `resource`) besides its context scope, so one executor fleet
+can serve several tenants with one revocable credential. Only worker principals may
+carry `scopes`; duplicates, empty lists and partial scopes make the principal invalid.
+
+- Every worker request may add `"scope": {"application", "tenant", "resource"}`. It
+  must be one of the credential's granted scopes, otherwise the call is refused with
+  `forbidden`; without it, the credential's context scope is used. The actor never
+  changes: identity still comes only from the credential.
+- The selected scope becomes the native context for that call, so native policy
+  authorizes each call in that scope, and a workflow from another scope is simply not
+  found there.
+- `discover` without `scope` walks every granted scope in order and labels each
+  candidate with its `scope`. Cursors are per scope: a multi-scope `discover` with
+  `after_id` must name its `scope`. Carry the candidate's `scope` into `claim`,
+  `start`, `heartbeat`, `complete` and `status` for that attempt.
+- Single-scope credentials behave as before, and their candidates carry no `scope`.
+
+## Execution primitives and observations
+
+`Loom.Client.Worker` provides worker commands and application-facing `inventory`;
+`Loom.Client.Leases` provides resource-fence methods and `Loom.Client.Pools` provides
+named-pool controls. [Execution primitives](../../docs/execution-primitives.md)
+specifies command fields, authority, replay, bounds and recovery semantics.
+
+| Route | Contract | Native authority |
+| --- | --- | --- |
+| POST `/v1/runs/{id}/signals` | Revision-bound named signal | `signal` |
+| POST `/v1/worker/presence` | Session, sequence, operations and occupancy | `worker_presence` |
+| GET `/v1/workers` | Exact-scope ephemeral inventory | `observe_workers`, per-row `observe_worker` |
+| POST `/v1/worker/reserve_usage` | Stable-call cost/token reservation | `reserve_usage` and execution permissions |
+| POST `/v1/worker/capture_usage` | Immutable provider receipt capture | `capture_usage` |
+| POST `/v1/worker/usage_status` | Original attempt's call receipt | `usage_status` |
+| POST `/v1/leases/get` | Scoped resource's fence/state | `lease_read` |
+| POST `/v1/leases/prepare` | Expected fence, holder and TTL | `lease_prepare` |
+| POST `/v1/leases/activate` | Expected fence and receiver receipt | `lease_activate` |
+| POST `/v1/leases/release` | Expected fence and revocation receipt | `lease_release` |
+
+Presence and usage command routes require worker credentials. Inventory and leases
+use application/operator principals plus native policy; workers cannot access them.
+Loop/wait/child definitions remain host-deployed, not uploaded executable workflows.
+Worker completion additionally accepts verifier `progress` evidence. Optional
+`traceparent` correlation has no effect on command identity or effect authority.
+
+## Runtime admission
+
+`runtime_status` checks the originating application’s current execution permissions,
+as well as worker authority and claim ownership. Revoked execution permission
+returns 403; a cached lease cannot authorize another external effect. Workers
+can still inspect their attempt with `status` and report `runtime_stopped`
+under their own current permissions, so revocation does not prevent cleanup.
+
+- Operator: `POST /v1/pools/get`, `POST /v1/pools/configure` via `Loom.Client.Pools`.
+  Native `observe_pool`/`manage_pool` permissions remain mandatory.
+- Worker: `POST /v1/worker/runtime_prepare`, `runtime_bound`, `runtime_status`,
+  `runtime_stopped`. These bind a unique session ID to one immutable claim and
+  retain capacity until authorized observed-stop evidence is recorded.
+- `claim` returns 429 `pool_waiting` when named-pool admission must wait. Retry the
+  same claim ID; this does not fail the workflow or start execution.
+- `create_schedule` accepts optional `overlap: "allow" | "forbid"`. Existing callers
+  retain `allow`. Manual overlap is 409 `schedule_overlap`; automatic overlap
+  records a skipped occurrence. The policy is immutable in that schedule template.
+
+See [runtime admission](../../docs/runtime-admission.md)
+for exact bounds, grants, stop-proof requirements and the Airlock accounting bridge.
+
+## Storage lifecycle
+
+All lifecycle actions use `POST /v1/lifecycle/<action>` and the strict command
+schemas in [OpenAPI](priv/openapi.json). Native SDK methods are
+`Loom.Lifecycle.<action>(instance, context, command)`; independent client methods are
+`Loom.Client.Lifecycle.<action>(client, command)`. Even reads take a JSON object body.
+See [storage lifecycle](../../docs/storage-lifecycle.md) for all action fields,
+roles, examples, bounds and the controlled restore procedure. Server credentials
+resolve scope and actor; clients cannot supply either in the body.
+
+## Workflow authoring
+
+- `GET /v1/authoring/schema`: `workflow-v1` capabilities and the native-derived structural definition schema,
+  including loops, waits and children. Existing `fixed-v1` definitions remain supported.
+- `GET /v1/authoring/catalogue?limit=20&cursor=...`: at most 20 currently visible operation/workflow summaries. Native `observe_authoring`, per-operation `observe_operation`, and per-workflow `observe_workflow_definition` checks apply; workflows are also restricted by the credential allowlist. Follow `next_cursor` while `has_more`; refresh after `stale_cursor`.
+- `POST /v1/authoring/validate` with `{ "definition": {...} }`: native structural/semantic validation plus available step-input contracts. Returns `valid`, `diagnostics`, `truncated`, `checks` and, for a structurally valid definition, `definition_digest`. Invalid authored source is a successful validation response with `valid: false`; authentication/request failures retain normal HTTP errors. This read-only POST needs no command ID.
+
+Worker credentials cannot use these routes. Schema is generic public contract data;
+catalogue and validation require current host permissions. Validation does not grant
+execution authority. Unknown and invisible operations are both `operation_unavailable`.
+Diagnostic paths use JSON Pointer with zero-based indices; at most 32 are returned.
+`operation_contracts` is optional trusted server configuration keyed by
+`{operation, version}`. Its bounded JSON-keyed description/input_schema/output_schema
+metadata is separate from private operation options. Effects/dispatch/reservations
+always come from the actual engine registry. See [Authoring](../../docs/authoring.md).
+
+Submission and child submission optionally accept `expected_definition_digest`.
+The service compares it to the exact registered definition before native admission;
+a mismatch returns HTTP 409 `definition_version_conflict`. This prevents a registry
+restart/change between CLI discovery and submission from silently selecting different
+source. The existing native command still owns idempotency and frozen run definitions.

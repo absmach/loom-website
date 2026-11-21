@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>APIs &amp; MCP — Loom</title><meta name="description" content="Connect agents through APIs and MCP Loom coordinates your agent application. Your application owns model-provider connections, credentials, and tool access; Loom owns workflow stat"><meta property="og:title" content="APIs &amp; MCP — Loom"><meta property="og:description" content="Connect agents through APIs and MCP Loom coordinates your agent application. Your application owns model-provider connections, credentials, and tool access; Loom owns workflow stat"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/" aria-current="page">APIs & MCP</a><a href="/docs/authoring/">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/">Configuration</a><a href="/docs/operations/">Operations & recovery</a><a href="/docs/service-operations/">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/">HTTP API</a><a href="/docs/server/">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>APIs & MCP</div><article class="prose"><h1 id="connect-agents-through-apis-and-mcp">Connect agents through APIs and MCP</h1>
+<p>Loom coordinates your agent application. Your application owns model-provider connections, credentials, and tool access; Loom owns workflow state, admission, approvals, and retained execution evidence.</p>
+<h2 id="model-execution">Model execution</h2>
+<p>Implement a registered operation that calls your agent service or model provider through its supported API, using credentials managed by your application. Return a bounded, correlated result under Loom's operation contract.</p>
+<p>For a shared service, use independent workers and the <a href="/docs/http-api/">authenticated HTTP API</a>. For an embedded application, use the <a href="/docs/sdk/">Elixir SDK</a>.</p>
+<p>These are host integration points. Loom does not provide a preconfigured OpenAI or Anthropic API connector simply because a provider's CLI exists in its test infrastructure.</p>
+<h2 id="tools-through-mcp">Tools through MCP</h2>
+<p>MCP lets an agent discover and call authorized Loom tools. It is a tool protocol; it does not replace the model provider's inference API or its authentication and billing agreement.</p>
+<p>The current Loom MCP adapter exposes the platform catalogue over <strong>stdio</strong>. It calls the authenticated Loom service for API tools. It does not currently expose a remote HTTP MCP transport.</p>
+<p>Configure the adapter in your agent application's MCP client, with a scoped Loom credential and an explicit tool allowlist. See <a href="/docs/tools/#host-configuration">MCP host configuration</a> and <a href="/docs/tools/#protocol-and-bounds">protocol bounds</a>.</p>
+<p>Starting Loom's MCP adapter as a local process is different from using a local coding-provider CLI as your model backend.</p>
+<h2 id="coding-agent-contract">Coding-agent contract</h2>
+<p>For Loom Code, implement <code>Loom.Code.Agent</code>. The callback receives the stage (<code>:plan</code>, <code>:code</code>, or <code>:review</code>), trusted worktree context, objective, and prior evidence.</p>
+<pre><code class="language-elixir">defmodule MyApp.CodingAgent do
+  @behaviour Loom.Code.Agent
+
+  @impl true
+  def execute(stage, request, options) do
+    # Your implementation calls your API-backed agent service.
+    MyApp.AgentService.execute(stage, request, options)
+  end
+end
+</code></pre>
+<p><code>MyApp.AgentService</code> is application code you implement, not a bundled Loom module. It handles the provider API, authentication, tools, and the workspace access required by that stage.</p>
+<p>Configure your coding host with your module:</p>
+<pre><code class="language-elixir">agent: %{module: MyApp.CodingAgent, options: %{}}
+</code></pre>
+<p>This fragment belongs inside the host's <code>coding</code> configuration. The host also supplies PostgreSQL, authorization policy, repository aliases, validation commands, workspace storage, and a persistent receipt key. See the <a href="/docs/code-reference/#use-from-an-elixir-host">host configuration contract</a>, substituting your API-backed agent module for any internal testing adapter shown there.</p>
+<h3 id="stage-results">Stage results</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Success result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plan</td>
+<td><code>{:ok, %{"plan" =&gt; text}}</code>, with a bounded plan of at most 1024 bytes</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>{:ok, json_map}</code> describing the completed work</td>
+</tr>
+<tr>
+<td>Review</td>
+<td><code>{:ok, %{"approved" =&gt; boolean, "feedback" =&gt; text}}</code>, with feedback of at most 1024 bytes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Review inspects the candidate and validation evidence without editing files. Keep generated work in the supplied worktree. The workflow owns subsequent candidate creation and approval-gated local publication.</p>
+<h2 id="failures-and-recovery">Failures and recovery</h2>
+<p>An API failure can occur after a model call was billed or a tool changed external state. Preserve the original attempt and evidence. Do not add hidden provider retries unless your host has an explicit, bounded idempotency contract.</p>
+<p>Return <code>{:error, reason}</code> when the stage cannot establish a valid result. Uncertain coding work can suspend for inspection and explicit recovery. See <a href="/docs/concepts/#effects-and-uncertainty">effects and uncertainty</a>.</p>
+<h2 id="integration-boundaries">Integration boundaries</h2>
+<ul>
+<li>Model-provider credentials and commercial access belong to your application.</li>
+<li>MCP permissions and tool credentials are separate from model-provider authentication.</li>
+<li>Git worktrees isolate Git work, not filesystem or network access; your deployment supplies the execution boundary.</li>
+<li>Local provider CLI adapters in the repository are internal test infrastructure, not the product integration path.</li>
+</ul>
+<p>Continue with the <a href="/docs/server/">server integration</a>, <a href="/docs/client/">client and worker reference</a>, or <a href="/docs/embedding/">embedding guide</a>.</p>
+<h2 id="inspect-a-coding-candidate">Inspect a coding candidate</h2>
+<p>Loom Code exposes the recorded Git diff, candidate commit, review outcome, and validation evidence through the dashboard inspection contract. The host supplies repository access to <code>Loom.Code.Inspection.fetch/4</code>.</p>
+<p>This local sample adds case-insensitive search. Its first implementation fails a whitespace test; a bounded repair passes all five search tests and a diff check. The screenshot shows the resulting candidate awaiting human approval. The agent is deterministic and makes no provider calls.</p>
+<figure class="product-capture"><a class="capture-open" href="/assets/screenshots/code-candidate.png" data-caption="Loom Code candidate diff and evidence" data-capture-width="1088" aria-label="Enlarge screenshot: Loom Code candidate diff and evidence"><img src="/assets/screenshots/code-candidate.png" width="2176" height="1680" loading="lazy" decoding="async" alt="Loom Code evidence showing the recorded search.py diff, a candidate commit, approved agent review, and two passing validation checks. Human approval is still pending."><span aria-hidden="true">Expand screenshot ↗</span></a><figcaption>A real Git diff and candidate commit from the local sample. Recorded checks pass; human approval is still required.<span>Demo workflow data</span></figcaption></figure>
+
+<p><a href="/docs/coding-workflows/#timeline-instrumentation">Inspect the repair trace and before/after checks</a>.</p></article><div class="doc-provenance">Loom guide · maintained with this website</div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/handbook/"><small>Previous</small><strong>Illustrated handbook</strong></a><a href="/docs/authoring/"><small>Next</small><strong>Author workflows</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#model-execution">Model execution</a></li>
+<li><a href="#tools-through-mcp">Tools through MCP</a></li>
+<li><a href="#coding-agent-contract">Coding-agent contract</a><ul>
+<li><a href="#stage-results">Stage results</a></li>
+</ul>
+</li>
+<li><a href="#failures-and-recovery">Failures and recovery</a></li>
+<li><a href="#integration-boundaries">Integration boundaries</a></li>
+<li><a href="#inspect-a-coding-candidate">Inspect a coding candidate</a></li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>

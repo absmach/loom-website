@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>Author workflows — Loom</title><meta name="description" content="Author a Loom workflow Start here to create, deploy and diagnose a workflow through public contracts. You need Elixir 1.17+, OTP 27+ and Python 3.9+ on the supported Linux host. Do"><meta property="og:title" content="Author workflows — Loom"><meta property="og:description" content="Author a Loom workflow Start here to create, deploy and diagnose a workflow through public contracts. You need Elixir 1.17+, OTP 27+ and Python 3.9+ on the supported Linux host. Do"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/">APIs & MCP</a><a href="/docs/authoring/" aria-current="page">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/">Configuration</a><a href="/docs/operations/">Operations & recovery</a><a href="/docs/service-operations/">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/">HTTP API</a><a href="/docs/server/">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>Author workflows</div><article class="prose"><h1 id="author-a-loom-workflow">Author a Loom workflow</h1>
+<p>Start here to create, deploy and diagnose a workflow through public contracts.
+You need Elixir 1.17+, OTP 27+ and Python 3.9+ on the supported Linux host. Docker is needed only for the remote
+Compose development host. No model provider, UI action or production service is
+required. Current verification uses Elixir 1.20.2 / OTP 29.</p>
+<p>From a Loom checkout, install the development tool dependencies once:</p>
+<pre><code class="language-sh">(cd packages/loom_authoring &amp;&amp; mix deps.get &amp;&amp; mix compile)
+python3 scripts/loom_dev.py discover
+python3 scripts/loom_dev.py schema
+python3 scripts/loom_dev.py scaffold coding /tmp/my-workflow
+python3 scripts/loom_dev.py validate /tmp/my-workflow/workflow.json
+python3 scripts/loom_dev.py test /tmp/my-workflow/workflow.json
+</code></pre>
+<p>Use <code>scaffold agentic DIRECTORY</code> for a bounded repair loop, named signal wait,
+child workflow, approval and fixture publication. Use <code>scaffold document DIRECTORY</code> for extraction, parallel check/label branches,
+approval and fixture publication. Destination directories must not already exist.
+The scaffold contains a workflow definition, input, exact fixture expectations and
+an editable operation module. The coding fixture checks source text without executing
+it. The document publication is a deterministic receipt, not external publication.</p>
+<p><code>test</code> compiles the trusted local <code>operation.ex</code> and runs it through the public SDK
+on disposable ETS storage. It checks outputs, submission replay and explicit fixture
+gate decisions. It does not prove PostgreSQL durability or remotely install that
+module. A fixture's <code>approve_gates</code> is an explicit local test policy, never an approval
+for a real run. Unlisted gates fail the test. Operation source must implement
+<code>result(envelope)</code> and return outcome, output and receipt_ref as shown in the scaffold.</p>
+<p>Edit <code>workflow.json</code>; for example, change the coding verifier's dependency to
+<code>missing</code>. <code>validate</code> returns <code>unknown_dependency</code> at <code>/steps/1/dependencies/0</code>.
+Restore it to <code>generate</code>, then validate and test again. Change the generator's source
+so the expected marker is absent to exercise a real failed check. The report identifies
+failed steps and mismatched outputs. Revise the source and rerun the fixture.</p>
+<p>All command responses are JSON on stdout; logs go to stderr. Invalid definitions,
+failed fixtures and failed commands exit nonzero. Successful HTTP submission is only
+acceptance. <code>inspect</code> reports the actual run status. Transport errors are unknown
+outcomes: replay <strong>the identical command ID, host run ID, workflow version and input</strong>.
+Do not create a fresh ID to retry a timed-out submission.</p>
+<h2 id="run-against-the-local-compose-host">Run against the local Compose host</h2>
+<p>The <a href="/docs/getting-started/">Compose stack</a> provides PostgreSQL, the API/dashboard and an
+independent deterministic worker. These six <code>authoring.*</code> operation versions are
+already packaged. Register your workflow as trusted local host configuration:</p>
+<pre><code class="language-sh">python3 scripts/loom_dev.py register /tmp/my-workflow/workflow.json .local/compose/authoring
+python3 scripts/compose.py up
+export LOOM_TOKEN_FILE=&quot;$PWD/.local/compose/app.token&quot;
+export LOOM_URL=http://127.0.0.1:4117
+python3 scripts/loom_dev.py discover --remote
+python3 scripts/loom_dev.py validate /tmp/my-workflow/workflow.json --remote
+python3 scripts/loom_dev.py run /tmp/my-workflow/workflow.json \
+  --command-id my-workflow-1 --host-run-id my-workflow-1
+python3 scripts/loom_dev.py inspect RUN_ID
+python3 scripts/loom_dev.py inspect RUN_ID --step STEP_ID --attempt ATTEMPT_ID
+</code></pre>
+<p>On a fresh installation, run <code>python3 scripts/compose.py init</code> <strong>before</strong> registration
+so initial credential creation sees an empty state directory. On an already built
+stack, loading another definition only requires
+<code>docker compose --env-file .local/compose/compose.env restart loom</code>.
+The read-only mounted registration directory is read at host startup, up to 32 files.
+Do not modify those files while the host starts. The API never accepts uploaded
+executable code. <code>run</code> compares your local definition digest with the currently
+visible registered version before submitting it.</p>
+<p>A remote document run waits for a real host-authorized approval. Review it in the
+existing dashboard, or use <code>Loom.Client.Commands.decide_gate</code>/<code>Loom.Client.decide_gate</code> with
+an approval receipt issued by your trusted host. The CLI does not invent approval
+receipts. The local fixture test remains entirely scriptable.</p>
+<h2 id="contracts-and-versions">Contracts and versions</h2>
+<p><code>workflow-v1</code> supports operation, gate, loop, wait and child steps, dependencies,
+finite limits and native repair declarations. Existing <code>fixed-v1</code> definitions remain
+valid without source changes. Child definitions use the same schema recursively. Fetch the schema
+for precise fields; native validation also enforces graph and byte limits that JSON
+Schema alone cannot express. UTF-8 byte limits may be stricter than character limits.
+Definitions are limited to 128 KiB, 256 authored steps, and 32 returned diagnostics.
+Paths use JSON Pointer with zero-based array indices.</p>
+<p>Local validation uses the example contracts; pass <code>--catalogue FILE</code> to validate
+and test your own public operation contracts (a JSON array with operation/version
+and optional effect, reserve_microunits, input_schema and output_schema). Remote validation uses currently visible
+registered operations and host-published step-input schemas. Neither grants runtime
+permission or guarantees valid workflow-level input. Inspect the operation module's
+handling of <code>input.workflow</code>, <code>input.step</code> and <code>input.dependencies</code>. Outputs are
+checked against public schemas during fixture tests.</p>
+<p>Change <code>definition_version</code> when semantics change. Registration refuses different
+content under the same name/version. <code>diff BEFORE AFTER</code> emits both canonical sources
+and flags an immutable-version conflict. New registrations do not rewrite old runs.
+A changed operation implementation needs a new operation version, matching public
+contract and a reviewed host/worker rebuild; editing a local scaffold never replaces
+remote worker code. The six supplied operations are reusable examples, not a runtime
+code-upload mechanism.</p>
+<p>For embedded authors, use <code>Loom.Workflow</code> builders and <code>Loom.Authoring.encode/1</code>,
+<code>decode/1</code>, <code>validate/2</code> and <code>schema/0</code>. For independent applications, use
+<code>Loom.Client.authoring_schema/1</code>, <code>authoring_catalogue/2</code>, and <code>validate_definition/2</code>.
+Catalogue pages contain at most 20 rows. Follow <code>next_cursor</code> only when <code>has_more</code>;
+restart discovery after <code>stale_cursor</code>. A missing operation may be unavailable or
+unauthorized. Ask the host maintainer; do not widen credentials to bypass it.</p>
+<h2 id="recovery">Recovery</h2>
+<p>The independent worker durably records original execution and completion identities.
+After a lost response, replay the same submission or inspect the retained attempt.
+Worker recovery reads its existing effect receipt; it never reruns an uncertain
+operation. Missing receipts remain <code>unknown</code>. Follow the existing
+<a href="/docs/client/">client recovery contract</a> for explicit inspection
+and recovery. Local fixture success alone is not proof an external effect happened.</p>
+<p><code>diagnose RUN</code> reports the authorized revision, continuation, gates and exact-attempt
+evidence references without changing state. Unknown outcomes remain unknown. Validation
+and packaged artifacts include declared limits, nested controls and catalogue effects;
+these are ceilings and metadata, not a prediction of cost or a grant of authority.</p>
+<h2 id="cli-and-mcp">CLI and MCP</h2>
+<p>Install <code>scripts/requirements-authoring.txt</code> into your Python environment. The shared
+JSON CLI and <a href="/docs/tools/">stdio MCP server</a> expose the same tools:</p>
+<pre><code class="language-sh">python3 scripts/loom.py tools
+python3 scripts/loom.py tools loom_api_signal
+python3 scripts/loom.py call loom_api_get arguments.json
+python3 scripts/loom.py mcp
+</code></pre>
+<p>HTTP tools use <code>loom_api_</code> plus the published OpenAPI operation ID, including signals,
+approvals, recovery, schedules and administration. Arguments separate <code>path</code>, <code>query</code>,
+<code>header</code> and <code>body</code>; <code>tools NAME</code> gives the exact schema. For example:
+<code>{"path":{"run":"RUN_ID"}}</code> is the input for <code>loom_api_get</code>.
+Development tools use <code>loom_dev_</code> names; <code>loom_dev_validate</code> takes <code>{"file":"workflow.json"}</code>.
+Credentials come from host configuration, never tool arguments. The server rechecks
+roles, scopes, evidence and revisions. Tool discovery is an interface catalogue;
+it does not assert that the current credential may execute every listed action.</p>
+<h2 id="reviewed-artifact-deployment">Reviewed artifact deployment</h2>
+<p><code>register</code> remains a trusted development shortcut. For a reviewed deployment:</p>
+<pre><code class="language-sh">python3 scripts/loom_dev.py package workflow.json artifact.json --remote
+python3 scripts/loom_dev.py promote artifact.json
+# With an operator-configured activation command:
+python3 scripts/loom_dev.py deploy artifact.json
+</code></pre>
+<p>Packaging binds the canonical definition, its native digest, operation versions,
+published input/output contracts, effects and reservation metadata. It writes a new
+artifact file and prints its <code>artifact_digest</code>. Packaging does not approve deployment.</p>
+<p>The host operator reviews this artifact and provisions <code>LOOM_PROMOTION_POLICY_FILE</code>
+outside the agent's writable workspace. Example host-owned policy:</p>
+<pre><code class="language-json">{
+  &quot;schema_version&quot;: 1,
+  &quot;target&quot;: &quot;owned-development&quot;,
+  &quot;registry_directory&quot;: &quot;/absolute/trusted/authoring&quot;,
+  &quot;approved&quot;: [{
+    &quot;artifact_digest&quot;: &quot;DIGEST_FROM_PACKAGE&quot;,
+    &quot;receipt_ref&quot;: &quot;HOST_REVIEW_REFERENCE&quot;,
+    &quot;expires_at_unix_ms&quot;: 1900000000000
+  }]
+}
+</code></pre>
+<p>The target service uses <code>LOOM_URL</code> and <code>LOOM_TOKEN_FILE</code>. Promotion rechecks its current
+schema and visible operation contracts, verifies an unexpired exact-artifact review,
+and atomically stages immutable JSON in the configured registry. Changed contracts,
+tampering, expired/missing review and version conflicts are rejected. The review file
+and registry must be writable only by the trusted deployment operator; a filename or
+agent-authored review is not an authorization boundary. Use a separate deployment
+process/user when the author can execute local code or shell commands.</p>
+<p>For scripted activation, the operator may add <code>"activation_command":
+["/absolute/trusted/deploy-script"]</code> to the policy. This fixed command must return
+only after the service is ready and be safe to re-invoke after an ambiguous result.
+<code>deploy ARTIFACT</code> first rechecks promotion, runs this command if the exact version
+is not already visible, and reports <code>active</code> only after checking the live digest.
+Transport errors/timeouts remain unknown; inspect before repeating deployment.</p>
+<p>A <code>staged</code> receipt is not activation. Use the host's deployment/restart procedure,
+then check discovery for the exact name/version/digest. <code>run</code> checks that binding again.
+Retain earlier registered versions while their runs or schedules need them. Staging
+a new version neither rewrites waiting runs nor replaces worker executables. Worker
+code changes still require a reviewed worker build and new operation version.</p>
+<h2 id="advanced-fixtures">Advanced fixtures</h2>
+<p>Loops require explicit <code>max_iterations</code> and <code>max_no_progress</code>. A verification operation
+returns receipt-backed progress with candidate/progress digests and a <code>satisfied</code> or
+<code>repair</code> decision; the engine and host policy decide whether repair is allowed. The
+agentic example makes one repair, then skips the unused tail. Children share ancestor
+spending and deadline constraints. Waits need a named signal and finite timeout.</p>
+<p>Fixture <code>signals</code> maps step IDs to <code>{"name":"reviewed","value":{"approved":true}}</code>.
+Fixture <code>children</code> maps child step IDs to their own fixture decisions when needed.
+These are explicit local test inputs. Real signals use <code>loom_api_signal</code> with the
+observed revision and stable command ID; real gates require host-issued evidence.</p>
+<p>Deterministic qualification and model-based authoring quality are separate. The
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/archive/design/authoring-batch1.md">batch 1 delivery record</a> records the current gates;
+no independent-agent completion claim follows from successful scripted tests.</p>
+<h2 id="reproduce-deterministic-acceptance">Reproduce deterministic acceptance</h2>
+<p>After fetching the dependencies of <code>loom_authoring</code>, <code>loom_server</code> and
+<code>examples/sample_worker</code>, install Python <code>jsonschema</code> (qualification used 4.26.0).
+The runtime CLI itself needs only Python's standard library.</p>
+<pre><code class="language-sh">docker build --target host -t loom-af1-host -f docker/Dockerfile .
+docker build --target worker -t loom-af1-worker -f docker/Dockerfile .
+python3 scripts/check_authoring.py --output /tmp/a-new-af1-report
+</code></pre>
+<p>The runner retains source/toolchain/image identities, command outputs, deliberate
+failures and timing. It checks schema freshness, scoped HTTP/recovery contracts,
+fresh consumer scaffolds, registration, durable execution, gate decisions, exact
+submission replay and restart. It creates its own credentials and Compose project
+and removes only those resources. Existing local stack data is left in place.
+Reports distinguish deterministic conformance from the unmeasured model-authoring
+benchmark. The JSON command response is capped at 256 KiB; use exact attempt reads
+when an inspection is too large.</p></article><div class="doc-provenance">From the Loom source · <code>bd7c5c8f</code><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/authoring.md">View source</a></div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/agent-integrations/"><small>Previous</small><strong>APIs & MCP</strong></a><a href="/docs/execution-primitives/"><small>Next</small><strong>Execution primitives</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#run-against-the-local-compose-host">Run against the local Compose host</a></li>
+<li><a href="#contracts-and-versions">Contracts and versions</a></li>
+<li><a href="#recovery">Recovery</a></li>
+<li><a href="#cli-and-mcp">CLI and MCP</a></li>
+<li><a href="#reviewed-artifact-deployment">Reviewed artifact deployment</a></li>
+<li><a href="#advanced-fixtures">Advanced fixtures</a></li>
+<li><a href="#reproduce-deterministic-acceptance">Reproduce deterministic acceptance</a></li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>

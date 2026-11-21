@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>Service operations — Loom</title><meta name="description" content="Operating a single-owner Loom service For automatic coordinator failover, use the opt-in HA host . The runbook below still governs drain, recovery, credentials and schema upgrades;"><meta property="og:title" content="Service operations — Loom"><meta property="og:description" content="Operating a single-owner Loom service For automatic coordinator failover, use the opt-in HA host . The runbook below still governs drain, recovery, credentials and schema upgrades;"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/">APIs & MCP</a><a href="/docs/authoring/">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/">Configuration</a><a href="/docs/operations/">Operations & recovery</a><a href="/docs/service-operations/" aria-current="page">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/">HTTP API</a><a href="/docs/server/">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>Service operations</div><article class="prose"><h1 id="operating-a-single-owner-loom-service">Operating a single-owner Loom service</h1>
+<p>For automatic coordinator failover, use the opt-in
+<a href="/docs/high-availability/">HA host</a>. The runbook below still governs drain, recovery,
+credentials and schema upgrades; stop every candidate before an administrative
+restore or incompatible upgrade.</p>
+<p>Loom's service profile uses one coordinator owner per instance, PostgreSQL schema
+15 and independent application/worker credentials. Schema migrations are an explicit
+administrative deployment step. The runtime never migrates or silently takes over a
+lost owner. Use this runbook for operational settlement, retirement and service controls.
+<a href="/docs/storage-lifecycle/">Storage lifecycle</a> owns archive/restore contracts;
+<a href="/docs/operations/">Operations</a> owns deployment inventory and database backup procedures.</p>
+<h2 id="deploy-drain-and-upgrade">Deploy, drain and upgrade</h2>
+<ol>
+<li>Build the host release with the matching <code>loom_server</code>/<code>loom_elixir</code> revision.
+   Engine-independent applications and workers consume <code>loom_client</code> over v1 HTTP.</li>
+<li>With an operator credential, read <code>Loom.Client.Lifecycle.service_status(client, %{})</code>
+   and submit <code>service_configure</code> with a stable <code>command_id</code>, reviewed
+   <code>expected_revision</code> and <code>state: "draining"</code>. New root submissions fail with
+   <code>service_draining</code>. Existing runs, already accepted submission replays and native
+   child workflows can finish. Drain does not forcibly cancel work or settle unknown usage.</li>
+<li>Inspect held attempts, attention, worker inventory and runtime sessions. Resolve
+   remaining effects using the normal reconciliation protocol. Stop the old owner.</li>
+<li>Back up the engine and archive manifests. Migrate the engine and independent
+   recovery database to schema 15 separately with their administrative credentials.
+   Existing 9→13→14 qualification is extended by the timezone batch’s 14→15 check;
+   opaque payloads are preserved. Schema 15 fences older UTC-only coordinators.
+   See <a href="/docs/scheduling/">timezone scheduling</a> for retained-rule and rollback behavior.</li>
+<li>Start the new release. Readiness remains false while durable admission is draining.
+   Confirm storage ownership, current recovery epoch, credentials, workflow registry
+   and worker compatibility. Reopen admission with a new command and current revision.</li>
+</ol>
+<p><code>GET /health/live</code> returns 200 when the HTTP process can respond. <code>GET /health/ready</code>
+returns 200 or 503 with only <code>{"ready": boolean}</code>; it checks the storage/owner,
+admission state and independent recovery epoch. Both probes are unauthenticated and
+return no instance configuration. Use <code>Loom.Client.Service.live/1</code> and <code>ready/1</code>.
+Existing host supervision stops the listener if its database pool or instance dies.</p>
+<p>Rollback means stopping the candidate and deploying a binary explicitly compatible
+with the current schema. There is no automatic schema downgrade. Never roll back the
+independent recovery authority with an engine checkpoint. Multi-owner failover,
+load-balanced coordinators and mixed-version rolling upgrades remain outside this profile.</p>
+<h2 id="credential-rotation">Credential rotation</h2>
+<p>The release example accepts <code>LOOM_CREDENTIAL_FILE</code>. A trusted host can install
+<code>Loom.Server.Credentials.resolver(file)</code> directly as its authentication callback.
+The bounded JSON document has this shape:</p>
+<pre><code class="language-json">{
+  &quot;version&quot;: 1,
+  &quot;credentials&quot;: [{
+    &quot;token_sha256&quot;: &quot;&lt;64 lowercase hexadecimal characters&gt;&quot;,
+    &quot;scope&quot;: {&quot;application&quot;: &quot;atomic&quot;, &quot;tenant&quot;: &quot;account&quot;, &quot;resource&quot;: &quot;runs&quot;},
+    &quot;actor&quot;: {&quot;id&quot;: &quot;atomic-worker&quot;, &quot;authority_ref&quot;: &quot;deployment-v1&quot;},
+    &quot;roles&quot;: [&quot;worker&quot;],
+    &quot;workflows&quot;: [[&quot;generate&quot;, &quot;1&quot;]]
+  }]
+}
+</code></pre>
+<p>Generate a high-entropy bearer secret of at least 24 bytes; store only its SHA-256
+fingerprint in the file. Install the complete next file by atomic rename on the same
+filesystem, with permissions limited to the service owner. Keep old and new entries
+during a planned overlap, switch clients, then remove the old entry. Every request
+re-reads the file; revocation takes effect on the next authentication. Invalid or
+unreadable files fail closed. Maximum: 64 KiB, 64 credentials and 64 named workflow
+versions per credential. A worker entry may add <code>"scopes"</code>: 1–64 further exact scope
+objects it may serve (<a href="/docs/http-api/#multi-scope-worker-credentials">multi-scope workers</a>);
+other roles may not. Worker credentials have exactly the worker role; keep
+application, operator and accounting authority separate according to host policy.
+Native authorization still runs for every operation. The resolver is not an identity
+issuer; an external issuer or deployment system owns token distribution and rotation.
+Use TLS or trusted private ingress; the release fixture binds to loopback.</p>
+<h2 id="restore-an-active-checkpoint">Restore an active checkpoint</h2>
+<p>Close the independent authority with <code>restore_begin</code> before restoring the engine.
+Fence external product writers and stop/reconcile runtime sessions independently.
+Start the restored owner with its epoch closed. Automatic execution stays disabled.
+For each interrupted workflow, obtain <code>restore_preview</code> and have the trusted verifier
+review its workflow digest, attempt digests, canonical calls and external receipts.
+Call <code>restore_settle</code> with the workflow ID, reviewed revision, closed epoch, stable
+command ID and verified receipt reference.</p>
+<p>The verifier implements <code>verify_workflow_recovery(instance_id, epoch, workflow_id,
+receipt_ref, options)</code>. It returns known usage for every attempt, exact settlements
+for every canonical call, counter floor, workflow/attempt digests and affirmative
+external-writer/session evidence. See the executable <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/packages/loom_server/scripts/qualify_active_restore.exs">restore fixture</a>.
+Loom rejects missing/unknown outcomes, changed digests and attempts to rewrite
+existing settled call evidence. At most 128 attempts and 128 calls per attempt are
+accepted by this closeout protocol. An unresolved larger workflow needs a separately
+designed recovery procedure; do not fabricate partial evidence.</p>
+<p>Settlement closes the workflow as <strong>cancelled</strong> while retaining verified effects and
+usage. It does not invoke downstream operations or automatically resume the graph.
+Parents and children must each be resolved before global reconciliation can succeed.
+Late worker mutations are rejected. After all interrupted work is settled, run
+<code>restore_reconcile</code> using independently verified missing-interval evidence, restart
+the instance to load the advanced epoch/counters, then <code>restore_open</code>. New work needs
+a new business decision and submission. Uncertain external effects keep recovery closed.</p>
+<p>Custom recovery adapters must implement <code>status/2</code>, scoped <code>admit/6</code>,
+<code>scope_status/3</code>, <code>retire/4</code>, <code>forget/4</code>, <code>begin_recovery/4</code>, <code>reopen/4</code>, <code>verify/4</code>
+and <code>verify_workflow/5</code>. Startup rejects older adapters instead of bypassing scope
+retirement. The supplied PostgreSQL adapter implements this contract.</p>
+<h2 id="retire-identities-and-clean-archives">Retire identities and clean archives</h2>
+<p>Finish and archive work first. <code>scope_retire</code> permanently closes the exact credential
+application/tenant/resource namespace in the independent authority. This cannot be
+undone by restoring the engine or deleting local rows. Reusing the namespace is not
+supported; a future product incarnation needs a new namespace.</p>
+<p><code>scope_expire</code> removes up to eight verified pruned workflow identities per command,
+children before parents. Replay the same command after an uncertain outcome, then
+use a new ID for the next page. Unarchived or unresolved workflows block the page.
+Archive manifests and lossless evidence remain readable with current scoped authority.
+Schedule occurrences keep their deduplication identity and <code>expired_workflow_id</code>.
+Attempt charges move atomically into historical accounting. Canonical provider calls
+remain visible with <code>accounting_included: false</code> and <code>charge_call_id</code> pointing to the
+aggregate charge owner, so money is counted once. Apply later corrections to that
+owner; direct corrections to the retained canonical evidence are rejected. History
+quotas still apply: increase the reviewed quota if expiry needs more retained rows.
+Financial history and independent retirement tombstones are intentionally retained.</p>
+<p><code>archive_gc_preview</code>/<code>archive_gc_prune</code> scan pages of at most 32 files with a minimum
+age of one hour. Prune requires the exact preview digest and stable command ID. The
+saved plan survives partial deletion and lost replies; each retry protects current
+manifest references again. GC and archive publication share the single-owner lock.
+Only the built-in file adapter and an exclusively owned directory qualify. New empty
+directories get an instance ownership marker; legacy unmarked or shared directories
+cannot enable GC implicitly. Current limits: 1,000 retained manifests and 10,000
+directory entries per GC inventory. Exceeding these bounds fails closed. This does
+not qualify arbitrary object stores or filesystem power-loss durability.</p>
+<h2 id="operator-dashboard-and-qualification">Operator dashboard and qualification</h2>
+<p>The dashboard Storage page includes service/recovery/namespace controls, worker
+inventory, named pools, capacity, budget and attention. Its host resolver may return
+<code>{:ok, client}</code> from <code>service_client(access)</code>; credentials remain server-side and are
+resolved for every request. Supply trusted <code>pool_names</code> in resolved access to inspect
+up to 16 pools. Embedded hosts use the native SDK. Confirmation re-resolves workspace
+identity, authority and command revisions; unknown results preserve the exact command
+for retry. Existing workflow-detail pages still require their normal host integration.</p>
+<p>Run <code>python3 scripts/check_service_release.py --output /tmp/loom-s6</code> for disposable
+PostgreSQL HTTP, active rollback and measured two-application load/soak qualification.
+The <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/archive/design/s6-service-release.md">S6 record</a> defines the workload, thresholds
+and evidence. Full PostgreSQL HTTP/Airlock, packaged release, native engine and SDK
+checks are separate required gates. These local deterministic measurements are not
+production throughput or paid-provider compatibility guarantees. External application cutovers and live provider qualification remain separate
+work in their owning deployments. <a href="/docs/authoring/">Agent authoring tooling</a> is
+implemented; see the <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/internal/roadmap.md">current roadmap</a> for remaining evidence gates.</p></article><div class="doc-provenance">From the Loom source · <code>bd7c5c8f</code><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/service-operations.md">View source</a></div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/operations/"><small>Previous</small><strong>Operations & recovery</strong></a><a href="/docs/storage-lifecycle/"><small>Next</small><strong>Storage lifecycle</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#deploy-drain-and-upgrade">Deploy, drain and upgrade</a></li>
+<li><a href="#credential-rotation">Credential rotation</a></li>
+<li><a href="#restore-an-active-checkpoint">Restore an active checkpoint</a></li>
+<li><a href="#retire-identities-and-clean-archives">Retire identities and clean archives</a></li>
+<li><a href="#operator-dashboard-and-qualification">Operator dashboard and qualification</a></li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>

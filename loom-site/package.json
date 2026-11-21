@@ -1,0 +1,11 @@
+{
+  "name": "loom-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Loom agent orchestration product website",
+  "scripts": {
+    "dev": "python3 -m http.server 3000 --bind 127.0.0.1 --directory dist",
+    "build": "python3 scripts/build.py",
+    "check": "node --check dist/app.js && python3 scripts/check_site.py"
+  }
+}

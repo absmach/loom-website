@@ -1,0 +1,135 @@
+{
+  "revision": "bd7c5c8f885afca9d51e613b94a4fab7a584cb23",
+  "pages": [
+    {
+      "slug": "getting-started",
+      "source": "docs/getting-started.md",
+      "sha256": "ae63412f87bbba0b785373bcf2621d3543b31c458c0e6e5877d90f076f3877c9"
+    },
+    {
+      "slug": "concepts",
+      "source": "docs/concepts.md",
+      "sha256": "f26c5ac1ea514e44efe71ba87823aded23661c616adae4ab0c8ecf384643d282"
+    },
+    {
+      "slug": "dashboard",
+      "source": "docs/dashboard.md",
+      "sha256": "1a81cdece94c8bdb7b557d3b8dcdffe331cae99ffb95eca547741cea5d64d1e0"
+    },
+    {
+      "slug": "handbook",
+      "source": "docs/user/guide.md",
+      "sha256": "2be82464c700090e9a4577d5a9bd41963de27ac2244e955583069661a645c474"
+    },
+    {
+      "slug": "authoring",
+      "source": "docs/authoring.md",
+      "sha256": "6dd8b536f17f0662bef93f75517ef5b6887f8fd99181aff214016e3f8fb9b743"
+    },
+    {
+      "slug": "execution-primitives",
+      "source": "docs/execution-primitives.md",
+      "sha256": "dc7b6a872dc9b2232b9f72e9d744f60d6dcaaf10d1a52035eec2859f0156fe3d"
+    },
+    {
+      "slug": "tools",
+      "source": "docs/tools.md",
+      "sha256": "4fcec0935a23a17e83f7f35de1f0127444b705beaca198f897661fee26d77e14"
+    },
+    {
+      "slug": "embedding",
+      "source": "docs/embedding.md",
+      "sha256": "81e4bf8c3fde86ae359c62edea174dd2fcef5256cd52f5b9e350d5dce8baaebe"
+    },
+    {
+      "slug": "coding-workflows",
+      "source": "docs/coding-workflows.md",
+      "sha256": "9fdcdfe8688786dc4785c10e12db2d725f30e15248f7488cb611e123ac6d3c51"
+    },
+    {
+      "slug": "runtime-admission",
+      "source": "docs/runtime-admission.md",
+      "sha256": "7acb9135b25f21ebaa054c99337368b1f1f4e4a4abae96036154120d6eb216d0"
+    },
+    {
+      "slug": "scheduling",
+      "source": "docs/scheduling.md",
+      "sha256": "2ac08c64797c5e7b20cb527c46aa54aabec063d07880c69248a6da2f9b37ec45"
+    },
+    {
+      "slug": "configuration",
+      "source": "docs/configuration.md",
+      "sha256": "a88eb5188cc7c58749e3414c36449e4638716d44dfdef3568e91fbdb2258865d"
+    },
+    {
+      "slug": "operations",
+      "source": "docs/operations.md",
+      "sha256": "8bacc42f43be1a1ef7bec27a690a65f526d086cdce7022d932bd5f8104a937bc"
+    },
+    {
+      "slug": "service-operations",
+      "source": "docs/service-operations.md",
+      "sha256": "71ded9d31506aef2384b2a7c2218e2ca6f45120122f56bf6b6333286c0547134"
+    },
+    {
+      "slug": "storage-lifecycle",
+      "source": "docs/storage-lifecycle.md",
+      "sha256": "b78c6afb9e78b26911322b655e79ff2f52cdc056660e73028bd95298a2932adf"
+    },
+    {
+      "slug": "high-availability",
+      "source": "docs/high-availability.md",
+      "sha256": "194f6fab095efdba55c88131bc184b1be361079ab706f8349bbc3944a1f55f53"
+    },
+    {
+      "slug": "troubleshooting",
+      "source": "docs/troubleshooting.md",
+      "sha256": "0ff92ca37927cfcd273d7b783374ff06917dddd3a8ccae68857b30d77bda0d73"
+    },
+    {
+      "slug": "sdk",
+      "source": "packages/loom_elixir/README.md",
+      "sha256": "c1ac3fc77628164c20a3bf0d435b35a8e71ce1adc277a5e762063f7a5cd3a3ef"
+    },
+    {
+      "slug": "http-api",
+      "source": "packages/loom_server/API.md",
+      "sha256": "d1f0e3aa491835405e20c198cfa9cb88c250eaf0484607f883c90ea320b42cd4"
+    },
+    {
+      "slug": "server",
+      "source": "packages/loom_server/README.md",
+      "sha256": "e39f00f1448a9f2c419289be4e36bab58ea0bc0cc172bbd7cca22efcafd0a781"
+    },
+    {
+      "slug": "client",
+      "source": "packages/loom_client/README.md",
+      "sha256": "e2b067048dda298e202f149bacae22431770bd993cdba3725795bd7b3ebe7140"
+    },
+    {
+      "slug": "dashboard-integration",
+      "source": "packages/loom_dashboard/README.md",
+      "sha256": "9d71f64751e62024299ce798711ed09b452c79b71646ed25ba32441f1f75c172"
+    },
+    {
+      "slug": "authoring-reference",
+      "source": "packages/loom_authoring/README.md",
+      "sha256": "4f4b09bc441e6bf2de69db863c1028126c80c0a0e1621c1236d762116e4d12bf"
+    },
+    {
+      "slug": "airlock",
+      "source": "packages/loom_airlock/README.md",
+      "sha256": "3cc5ca1f48a2f21753ab1815a4f42b3ed4d0eaf5b1a274e6d789d0ca85cc2b68"
+    },
+    {
+      "slug": "code-reference",
+      "source": "packages/loom_code/README.md",
+      "sha256": "443a85ad548a4d9f376b9602ab0dba9138a666f2ef8e59acc6c6aa994c077855"
+    },
+    {
+      "slug": "release",
+      "source": "docs/releases/v0.1.0.md",
+      "sha256": "2113aea13f27aa7816ff7e75f671af1971675174ddabe8764417c924bc0895b6"
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>Server — Loom</title><meta name="description" content="Loom Server: application, administration and worker APIs loom_server exposes the public Loom SDK through authenticated HTTP/JSON and bounded SSE replay. The v0.1.0 platform include"><meta property="og:title" content="Server — Loom"><meta property="og:description" content="Loom Server: application, administration and worker APIs loom_server exposes the public Loom SDK through authenticated HTTP/JSON and bounded SSE replay. The v0.1.0 platform include"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/">APIs & MCP</a><a href="/docs/authoring/">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/">Configuration</a><a href="/docs/operations/">Operations & recovery</a><a href="/docs/service-operations/">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/">HTTP API</a><a href="/docs/server/" aria-current="page">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>Server</div><article class="prose"><h1 id="loom-server-application-administration-and-worker-apis">Loom Server: application, administration and worker APIs</h1>
+<p><code>loom_server</code> exposes the public Loom SDK through authenticated HTTP/JSON and
+bounded SSE replay. The v0.1.0 platform includes the packaged host, worker fleet
+protocol, scoped discovery, restart reattachment, runtime admission, lifecycle
+controls and opt-in coordinator HA. Target-provider acceptance and application
+production migrations remain separate integration work.</p>
+<h2 id="host-configuration">Host configuration</h2>
+<p>Add <code>{:loom_server, path: "../loom/packages/loom_server"}</code> to an Elixir host.
+Start a Loom instance with a stable namespace, PostgreSQL storage, registered
+operations and explicit native authorization using the <a href="/docs/embedding/">embedding guide</a>.
+Then supervise the listener:</p>
+<pre><code class="language-elixir">{Loom.Server,
+ instance: MyHost.Loom,
+ workflows: %{{&quot;generate&quot;, &quot;1&quot;} =&gt; MyHost.Workflows.generate_v1()},
+ authenticate: &amp;MyHost.Credentials.resolve/1,
+ http: [ip: {127, 0, 0, 1}, port: 4100]}
+</code></pre>
+<p><code>resolve/1</code> receives a bearer token and returns a current trusted principal:</p>
+<pre><code class="language-elixir">{:ok, %{
+  context: %{
+    schema_version: 1,
+    scope: %{application: &quot;atomic&quot;, tenant: &quot;trusted-account&quot;, resource: &quot;runs&quot;},
+    actor: %{id: &quot;atomic-service&quot;, authority_ref: &quot;current-grant&quot;}
+  },
+  workflows: [{&quot;generate&quot;, &quot;1&quot;}],
+  roles: [:application]
+}}
+</code></pre>
+<p>Return <code>:error</code> for unknown, expired or revoked credentials. Authentication runs
+on every request/reconnect; native authorization also runs on every command/query,
+including replay. Account/resource identities come from the resolver, never from
+input fields. Application, operator, accounting and reporter credentials carry one
+exact trusted scope; caller-selected account delegation is not implemented. A worker
+credential may also list further exact <code>scopes</code> (1–64) so one executor fleet can serve
+several tenants; each worker call selects one of them (see the
+<a href="/docs/http-api/#multi-scope-worker-credentials">worker protocol</a>). Provision scoped credentials
+or resolve account authority through a trusted host integration.</p>
+<p>Optional trusted <code>roles</code> defaults to <code>[:application]</code>. Grant <code>:operator</code> explicitly
+for shared capacity/telemetry, <code>:accounting</code> for budget/corrections, and <code>:reporter</code>
+for retained attempt reports. Combine roles only where intended. These route checks
+are additional to native action policy; they do not verify effect receipts or grant
+worker authority. Reject/expire a credential in the resolver and revoke its retained
+<code>authority_ref</code> in native policy for background schedules as well as HTTP requests.</p>
+<p>Workflow definitions are immutable deployment configuration. Registry keys must
+match the definition name/version; retain old versions for command replay.
+Executable definitions cannot be uploaded through the API. The listener starts no
+storage, performs no migrations and never overrides native authorization.</p>
+<p>Loopback is the default. Configure Bandit TLS or private TLS ingress for network
+use. Tokens must not appear in URLs or access logs. Configure the available
+<a href="/docs/runtime-admission/">runtime admission controls</a> for the workload;
+a production credential issuer remains host-owned.</p>
+<h2 id="version-1-routes">Version 1 routes</h2>
+<p>The <a href="/docs/http-api/">API reference</a> defines read options, pagination, validation errors and
+compatibility conventions. The client exposes workflow and administrative calls,
+capability discovery and acknowledged subscription consumers over read routes.
+Worker, fleet inventory, lease, pool, lifecycle and authoring routes extend that
+surface. The <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/packages/loom_server/priv/openapi.json">OpenAPI document</a> inventories all 105 HTTP operations;
+response projections remain extensible. The original core routes are listed below.</p>
+<p>Every request requires <code>Authorization: Bearer &lt;credential&gt;</code>. POST bodies require
+<code>Content-Type: application/json</code>, are limited to 128 KiB, and reject missing or
+unknown top-level fields. Input stays JSON; network fields never create atoms.
+Successful responses use HTTP 200, including replay.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /v1/runs</code></td>
+<td><code>command_id</code>, <code>workflow</code>, <code>version</code>, <code>host_run_id</code>, <code>input</code>; optional <code>session</code></td>
+</tr>
+<tr>
+<td><code>GET /v1/runs</code></td>
+<td>Filtered/paged readable runs and optional execution/usage summaries</td>
+</tr>
+<tr>
+<td><code>GET /v1/runs/:id/attempts</code></td>
+<td>Paged attempt and optional wait history</td>
+</tr>
+<tr>
+<td><code>GET /v1/runs/:id/steps/:step/attempts/:attempt</code></td>
+<td>Exact attempt evidence</td>
+</tr>
+<tr>
+<td><code>GET /v1/runs/:id/steps/:step/attempts/:attempt/activity</code></td>
+<td>Retained redacted activity</td>
+</tr>
+<tr>
+<td><code>GET /v1/runs/:id/steps/:step/attempts/:attempt/spans</code></td>
+<td>Explicit model/tool spans</td>
+</tr>
+<tr>
+<td><code>GET /v1/runs/:id/steps/:step/attempts/:attempt/child-runs</code></td>
+<td>Authorized declared child relationships</td>
+</tr>
+<tr>
+<td><code>GET /v1/runs/:id</code></td>
+<td>Authorized snapshot</td>
+</tr>
+<tr>
+<td><code>GET /v1/runs/:id/events</code></td>
+<td>Optional <code>after_sequence</code> (default 0), <code>limit</code> (1–100, default 100), <code>types</code> (JSON array)</td>
+</tr>
+<tr>
+<td><code>POST /v1/runs/:id/cancel</code></td>
+<td><code>command_id</code>, <code>expected_revision</code>, <code>reason</code></td>
+</tr>
+<tr>
+<td><code>POST /v1/runs/:id/gate-decisions</code></td>
+<td><code>command_id</code>, <code>expected_revision</code>, <code>gate_id</code>, <code>candidate_digest</code>, <code>evidence_digest</code>, <code>policy_version</code>, <code>decision</code>, <code>receipt_ref</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Use a stable <code>command_id</code> for submission redelivery. Identical payloads return the
+same <code>workflow_id</code>; changed payloads return 409. The engine namespace is <strong>instance
+plus exact trusted application/tenant/resource scope</strong>. Reuse across scopes creates
+different runs. Keep the original scope on retries; an application-wide key directory
+spanning scopes is not implemented. Credentials may rotate without changing scope.
+<code>host_run_id</code> is product correlation, not the idempotency key.</p>
+<p>Cancellation revokes further starts. For a remote attempt without a start
+acknowledgement, the engine records a durable no-start receipt and settles its
+reservation at zero. Started external execution requires cleanup evidence;
+cancellation intent alone cannot prove it stopped. After reconciliation settles
+every attempt and runtime binding, a suspended run whose <code>admission_hold.cancellable</code>
+is true accepts explicit cancellation, including after service restart. Outstanding
+provider-call reservations still require their own usage receipts. Gate decisions
+are <code>"approve"</code> or <code>"reject"</code>. Copy the revision and gate evidence fields from the
+reviewed snapshot; the server never substitutes a newer revision to make stale
+commands succeed. Native product policy must validate approval receipts.</p>
+<p>JSON events return <code>events</code>, <code>next_cursor</code>, <code>has_more</code> and <code>event_history</code>. With
+<code>Accept: text/event-stream</code>, SSE frames use the durable workflow sequence as <code>id</code>.
+Each connection serves one bounded page, ends with a <code>loom_page</code> metadata frame,
+and closes. Reconnect with <code>Last-Event-ID</code>,
+which takes precedence over the URL cursor. This is replay/polling, not a permanent
+push connection. Native browser EventSource cannot supply bearer headers; use an
+authenticated streaming client. <code>loom_client</code> now provides acknowledged SSE
+consumers, explicit cancellation, transient read reconnects and cursor recovery errors.
+Activity reads support one <code>loom_activity_page</code> SSE frame with full capture metadata.</p>
+<p>Errors use <code>{"schema_version":1,"error":{"code":"..."}}</code>: 401 authentication,
+403 forbidden, 404 unavailable/cross-scope run, 409 idempotency/revision conflicts,
+413 oversized body, 415 media type, 422 invalid command, 503 instance unavailable.
+Expired/ahead cursors return 409 with <code>oldest_cursor</code> and <code>latest_cursor</code>. Read a new
+snapshot and explicitly recover from its revision; never silently skip expired
+events. Native protocol nulls become JSON <code>null</code>.</p>
+<h2 id="validation-and-limits">Validation and limits</h2>
+<pre><code class="language-sh">cd packages/loom_server
+mix deps.get
+mix test
+</code></pre>
+<p>Tests use two application identities over loopback HTTP and real deterministic
+engine operations. They cover concurrent submission/replay, changed payloads, scope
+injection, revoked authority, gate/cancel receipts, cursor expiry and SSE reconnect.
+Discovery/recovery/bulk/schedule tests also cover session authority, verified retry,
+resume, external cancellation, delayed retry cancellation, mixed bulk outcomes,
+actor-bound receipts, immutable templates and revocation before recurring dispatch.
+The remaining surface tests cover explicit service roles, shared setting replay,
+late attempt reports versus verified accounting, child lineage, telemetry, SSE
+backpressure, malformed/oversized/truncated pages, cancellation and bounded retries.
+The default suite uses disposable ETS. To run the same HTTP suite plus an instance
+restart checks on an owned disposable PostgreSQL database:</p>
+<pre><code class="language-sh"># From the repository root; requires Docker and fetched package dependencies.
+python3 scripts/check_postgres_server.py --output /tmp/loom-server-api-check
+</code></pre>
+<p>The runner creates a unique Compose project, migrates only its new test database,
+records source/revision evidence and removes the project afterward. This checks
+application API persistence, including retained evidence, schedule occurrences and
+bulk receipts. It also builds the packaged service release and qualifies worker
+recovery across separate server/client VMs; it does not qualify database failover. Applications can
+use <a href="/docs/client/">loom_client</a> without linking the engine.</p>
+<p>Workers have scoped discovery across workflows, independent bounded remote admission,
+a supervised client runtime and observed cancellation cleanup. Compatible remote-only
+workflows can opt into reattachment of their original attempts after restart. See the
+<a href="/docs/http-api/#discoverable-workers-and-reattachment">worker contract</a>. Dynamic worker
+presence, trace propagation, bounded composition, stable-call accounting and resource
+fencing, named-pool fairness and the Airlock integration are implemented. Storage
+lifecycle and service recovery are also shipped; production use still needs
+deployment-specific operating and provider evidence. Deploy schema 15 explicitly before starting this version.</p>
+<h2 id="packaged-durable-host">Packaged durable host</h2>
+<p>Use <code>Loom.Server.Host</code> when the service should own its runtime pool and instance:</p>
+<pre><code class="language-elixir">{Loom.Server.Host,
+ pool_name: :my_loom_pool,
+ postgres: runtime_database_config,
+ instance: [id: &quot;stable-instance&quot;, name: MyHost.Loom,
+   authorization: %{module: MyHost.Policy, options: %{}},
+   operations: MyHost.Operations.registry()],
+ server: [workflows: MyHost.Workflows.registry(),
+   authenticate: &amp;MyHost.Credentials.resolve/1,
+   http: [port: 4100]]}
+</code></pre>
+<p>Migrate separately with administrative credentials. The host stops its listener
+when the pool or instance dies and has a temporary child specification; deliberate
+host restart is required. See the <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/examples/service_host/README.md">release example</a>.</p>
+<p>For automatic coordinator failover, use <code>Loom.Server.HA</code> with remote-only operations
+and reattachment. The <a href="/docs/high-availability/">HA guide</a> specifies the
+active/standby topology, readiness routing and measured qualification limits.</p>
+<p>Remote operation entries add <code>dispatch: :remote</code>. A worker principal has exactly
+<code>roles: [:worker]</code> and a stable actor ID. That credential can only use capability
+and worker routes; application credentials cannot use worker routes. Use
+<code>Loom.Workers</code> in process or <code>Loom.Client.Worker</code> independently, with the
+<a href="/docs/http-api/#remote-worker-protocol">worker protocol</a>. Live completions advance the
+graph. Expiry preserves uncertainty. Restart defaults to explicit reconciliation;
+<code>remote.recovery: :reattach</code> enables the eligible remote-only profile.</p>
+<p>See <a href="/docs/execution-primitives/">execution primitives</a> for bounded loops, named signals, native child
+workflows, stable-call accounting, resource fencing, worker inventory and tracing.</p>
+<p>Current operation guides: <a href="/docs/runtime-admission/">runtime admission</a>,
+<a href="/docs/storage-lifecycle/">storage lifecycle</a>,
+<a href="/docs/service-operations/">service operations</a> and
+<a href="/docs/high-availability/">coordinator HA</a>. The current runtime requires
+PostgreSQL schema <strong>15</strong>; migrations are explicit administration.</p></article><div class="doc-provenance">From the Loom source · <code>bd7c5c8f</code><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/packages/loom_server/README.md">View source</a></div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/http-api/"><small>Previous</small><strong>HTTP API</strong></a><a href="/docs/client/"><small>Next</small><strong>Client & workers</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#host-configuration">Host configuration</a></li>
+<li><a href="#version-1-routes">Version 1 routes</a></li>
+<li><a href="#validation-and-limits">Validation and limits</a></li>
+<li><a href="#packaged-durable-host">Packaged durable host</a></li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>Operations &amp; recovery — Loom</title><meta name="description" content="Operating a Loom host Loom runs inside a host application or as the shared Loom Server. Operate the host release, PostgreSQL database, workers and external storage as one system. T"><meta property="og:title" content="Operations &amp; recovery — Loom"><meta property="og:description" content="Operating a Loom host Loom runs inside a host application or as the shared Loom Server. Operate the host release, PostgreSQL database, workers and external storage as one system. T"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/">APIs & MCP</a><a href="/docs/authoring/">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/">Configuration</a><a href="/docs/operations/" aria-current="page">Operations & recovery</a><a href="/docs/service-operations/">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/">HTTP API</a><a href="/docs/server/">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>Operations & recovery</div><article class="prose"><h1 id="operating-a-loom-host">Operating a Loom host</h1>
+<p>Loom runs inside a host application or as the shared Loom Server. Operate the
+host release, PostgreSQL database, workers and external storage as one system. The demo preview
+scripts are a local development convenience, not a multi-tenant deployment manager.</p>
+<h2 id="deployment-inventory">Deployment inventory</h2>
+<p>Keep these identities and resources explicit:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>What must survive redeployment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PostgreSQL database</td>
+<td>Engine state, receipts, host tables and migration metadata.</td>
+</tr>
+<tr>
+<td>Instance IDs</td>
+<td>Stable namespace identifiers; changing one selects different state.</td>
+</tr>
+<tr>
+<td>Operation registry</td>
+<td>Retained operation names/versions and compatible adapters.</td>
+</tr>
+<tr>
+<td>Receipt/signing authority</td>
+<td>Original keys and verification policy for retained evidence.</td>
+</tr>
+<tr>
+<td>External state</td>
+<td>Business objects, artifact bytes, coding repositories/worktrees and receiver ledgers.</td>
+</tr>
+<tr>
+<td>Command identities</td>
+<td>The host request-to-command mapping used for safe receipt replay.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The supported database profile is a direct connection to a writable PostgreSQL 18
+primary with durable settings. <a href="/docs/high-availability/">Coordinator HA</a> is opt-in
+and has a bounded two-candidate qualification. Database promotion, read replicas,
+transaction-mode proxies and production recovery-time commitments are outside that
+profile; rehearse them separately in the intended deployment.</p>
+<h2 id="first-deployment-and-upgrades">First deployment and upgrades</h2>
+<ol>
+<li>Provision the database and separate migration/runtime roles. Configure verified
+   TLS for remote connections and secret retrieval in the host.</li>
+<li>Before upgrading existing state, retain a validated database backup and the
+   corresponding external artifacts and receipt authority.</li>
+<li>Stop admissions and quiesce affected hosts/workers for the maintenance window.</li>
+<li>Apply <code>Loom.Postgres.migrate/1</code> with migration credentials, reapply runtime grants
+   and apply your host's business-schema migrations explicitly.</li>
+<li>Start the runtime pool and host with runtime credentials, stable instance IDs
+   and compatible operation versions. Runtime startup validates; it never migrates.</li>
+<li>Check host readiness, a scoped read and one appropriate workflow. Preserve the
+   revision and evidence without launching every qualification suite.</li>
+</ol>
+<p>Current core schema is 15. Older binaries may reject a newer schema. Recover forward
+with a compatible binary; do not silently switch to another backend or regenerate
+keys to make startup succeed. The <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/examples/postgres/README.md">database reference</a>
+and <a href="/docs/configuration/">configuration guide</a> describe connection and schema checks.</p>
+<p>For a Mix release, build from the host project with <code>MIX_ENV=prod mix release</code> after
+resolving dependencies. Your host owns release startup and runtime configuration.
+The repository also provides a <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/examples/service_host/README.md">packaged service host</a>
+and a <a href="/docs/getting-started/">local Compose stack</a>. There is no root Rebar release.
+Run administrative setup without starting workflow execution, then launch the
+configured host release.</p>
+<h2 id="backup-and-restore">Backup and restore</h2>
+<p>Back up the entire engine schema and relevant host business tables consistently.
+A database-only snapshot cannot preserve object-store bytes, Git worktrees, remote
+receiver evidence or authority keys. Record the compatible application revision,
+schema, operation versions and external-state recovery point with the backup.</p>
+<p>Restore into an isolated database first, apply the required runtime grants, and
+verify retained IDs, reports, receipts and host evidence before allowing execution.
+Do not run the original and restored hosts as independent owners of the same
+external effects. A restored database can predate effects that already happened;
+compare the original operation identities with external evidence before continuation.</p>
+<p>For a logical backup, use <code>pg_dump -Fc</code> and restore into a separately initialized
+cluster with the required roles and <code>pg_restore --exit-on-error</code>. Roles and secrets
+need their own backup policy. A logical dump alone does not provide point-in-time
+recovery (PITR).</p>
+<p>For physical backup, use <code>pg_basebackup --wal-method=stream --manifest-checksums=SHA256</code>, verify with <code>pg_verifybackup</code>, and rehearse a restore.
+Retain a continuous WAL archive from the base backup to the chosen recovery target.
+The archive command must acknowledge only durable bytes and verify existing files
+before treating a repeated upload as successful. Restrict access to backup media;
+it contains workflow inputs, outputs and private evidence.</p>
+<p>For PITR, isolate the old primary and external writers, restore matching PostgreSQL
+files/configuration, configure <code>restore_command</code> and an explicit recovery target,
+and create <code>recovery.signal</code>. Check the recovery log and target before allowing
+writes. Reapply runtime grants where needed and restore matching receipt authority.
+Verify retained runs, attempts, event sequences, signed approvals, accounting,
+effect acknowledgements, outbox rows and receiver identity. Reopen the restored
+host and repeat these checks; confirm post-target writes are absent. Record the
+recovery time and any external systems excluded from the drill.</p>
+<p>Worker journals and external receiver receipts need independent durable storage.
+Neither a missing database row after rollback nor a successful backup manifest
+check proves that an external operation did not happen. Keep original operation
+identities and use the recovery procedure below.</p>
+<p>The <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/examples/postgres/README.md">PostgreSQL fixture reference</a> and
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/internal/testing.md#broad-checks-only-when-explicitly-needed">testing guide</a> describe disposable
+rehearsals. Original logical/physical/PITR measurements remain in the
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/archive/postgres-operations.md">historical operating record</a>. Those small-fixture
+timings do not promise recovery time for another dataset or off-site durability.
+Do not copy a running PostgreSQL data directory as an ad hoc backup.</p>
+<h2 id="recovering-interrupted-work">Recovering interrupted work</h2>
+<p>When a PostgreSQL owner or pool is lost, the host must stop dependent work. The
+SDK's PostgreSQL children are temporary so an automatic restart loop does not
+silently reacquire ownership and dispatch again. Investigate the database and
+explicitly restart the host once connectivity and authority are restored. With
+opt-in HA, follow its ownership/fencing protocol instead of starting an independent
+replacement owner.</p>
+<p>For each suspended workflow:</p>
+<ol>
+<li>Read the current snapshot and exact attempt evidence under current authority.</li>
+<li>Determine whether the original external operation completed, was fenced, is
+   still running, or remains unknown. Preserve its operation and command identities.</li>
+<li>If supported, request <strong>Check outcome</strong> using the adapter's inspection callback.
+   Inspection reads existing evidence; it does not execute replacement work.</li>
+<li>Continue only with verified completed evidence, or retry only with verified
+   retry-safe evidence and current authority. Both are explicit commands.</li>
+<li>If the outcome is unknown, leave it unresolved and investigate the external
+   system. A timeout or cancellation request does not prove no effect occurred.</li>
+</ol>
+<p>Control errors with <code>durability: :unknown</code> may follow a committed command. Recover
+connectivity and inspect/replay the same ID and payload. A fresh ID can create an
+unrelated request and does not resolve the original ambiguity.</p>
+<h2 id="database-contention">Database contention</h2>
+<p>On pool exhaustion, inspect checkout latency, active borrowers and long statements;
+keep pool sizes and timeout bounds explicit. Reserve administrative connection
+capacity for recovery. Inspect <code>pg_stat_activity</code>, <code>pg_locks</code>, lock wait events and
+<code>pg_stat_database.deadlocks</code> for contention. Bounded serializable retries apply to
+database-only callbacks; they must never repeat policy callbacks or external effect
+dispatch. A lost COMMIT response requires inspection using the original identity.</p>
+<h2 id="monitor-the-right-signals">Monitor the right signals</h2>
+<p>Monitor host/pool liveness, failed readiness checks, query latency, queue pressure,
+local worker use, unresolved reservations, suspended runs and growing retained data.
+Loom's optional API telemetry is bounded and ephemeral; export/store it in your
+host's monitoring system. Workflow events and accounting are durable separately.</p>
+<p>Unknown executor health, missing measurements and unavailable query panels should
+remain unknown. Local slots do not measure remote worker utilization. Event-window
+retention does not prune receipts, artifacts or every database table. The host must
+plan storage growth and archival rather than assume completed runs are free.</p>
+<h2 id="authentication-and-deployment-boundaries">Authentication and deployment boundaries</h2>
+<p>The dashboard inherits your Phoenix session and resolver. Authenticate before
+mounting it and recheck current authority on reads and commands. Instance-wide
+capacity and telemetry access require administrative permissions beyond ordinary
+workflow access. Artifact download routes must independently authorize their target.</p>
+<p>The demo automatically grants a loopback session and uses synthetic receipt/policy
+fixtures. Replace those before exposing it beyond local development. PostgreSQL
+credentials, receipt keys and provider tokens never belong in workflow input,
+activity, URLs, screenshots or diagnostic dumps.</p>
+<p>Legacy Mnesia data is handled only by the pinned <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/tools/legacy_mnesia_export/README.md">exporter</a>
+and <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/tools/postgres_import/README.md">offline importer</a>. Normal runtime packages
+cannot open a legacy directory or run <code>Loom.Import</code>.</p>
+<h2 id="storage-lifecycle-and-controlled-restore">Storage lifecycle and controlled restore</h2>
+<p><a href="/docs/storage-lifecycle/">Storage lifecycle</a> documents archive/prune,
+account quotas, historical accounting and the restore runbook. The restore profile
+requires an independently administered recovery database and a settled checkpoint.
+Close every affected namespace before restoring; keep external writers fenced,
+reconcile missing calls and counter/fence floors, then restart before reopening.
+The settled-checkpoint procedure blocks an active/unresolved checkpoint. The service
+recovery extension below adds verified active closeout and bounded archive-object
+garbage collection.
+The archive file adapter verifies bytes and survives process-level interrupted
+publication; hosts still own storage durability and backups.</p>
+<h2 id="service-lifecycle-controls">Service lifecycle controls</h2>
+<p>The <a href="/docs/service-operations/">service operations runbook</a> extends the
+settled-checkpoint procedure with explicit active-checkpoint closeout. It also
+covers permanent namespace retirement, identity expiry, archive GC, credential
+rotation, durable drain, health probes and schema 15 upgrades. Recovery closes
+interrupted workflows as cancelled while retaining verified effects and charges;
+automatic replay of uncertain effects remains prohibited.</p></article><div class="doc-provenance">From the Loom source · <code>bd7c5c8f</code><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/operations.md">View source</a></div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/configuration/"><small>Previous</small><strong>Configuration</strong></a><a href="/docs/service-operations/"><small>Next</small><strong>Service operations</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#deployment-inventory">Deployment inventory</a></li>
+<li><a href="#first-deployment-and-upgrades">First deployment and upgrades</a></li>
+<li><a href="#backup-and-restore">Backup and restore</a></li>
+<li><a href="#recovering-interrupted-work">Recovering interrupted work</a></li>
+<li><a href="#database-contention">Database contention</a></li>
+<li><a href="#monitor-the-right-signals">Monitor the right signals</a></li>
+<li><a href="#authentication-and-deployment-boundaries">Authentication and deployment boundaries</a></li>
+<li><a href="#storage-lifecycle-and-controlled-restore">Storage lifecycle and controlled restore</a></li>
+<li><a href="#service-lifecycle-controls">Service lifecycle controls</a></li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>

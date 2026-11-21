@@ -1,0 +1,1155 @@
+# Loom Elixir SDK
+
+Embed Loom in an Elixir or Phoenix application's supervision tree. The SDK calls
+the Erlang engine in the same VM. Your product owns its operations, authorization,
+business data and UI; Loom owns workflow scheduling and state.
+
+**Status:** v0.1.0 platform release, with registered local/remote operations,
+dependencies, bounded loops, signals and child workflows. Effects are
+explicitly classified, recorded before invocation and suspended on ambiguity.
+Atomic commits, outcome inspection, external cancellation, durable budgets and
+explicit continuation after verified success are implemented. Explicit retry requires
+a verified retry-safe certificate and fresh host authority. Explicit delayed retry
+schedules and fixed-DAG repair guards with host progress evidence are also supported.
+Dynamic repair planning and questions remain later work. The optional LiveView dashboard is available.
+
+For a progressive walkthrough, start with [Embedding Loom](../../docs/embedding.md)
+and its runnable tutorial. This page is the detailed contract reference.
+
+## Install
+
+Requires Elixir 1.17+ and Erlang/OTP 27+ (`json` is part of OTP). This slice was
+validated with Elixir 1.20.2 / OTP 29; a minimum-version CI matrix is still pending.
+No model CLI, C compiler or coding runtime is needed for the SDK. PostgreSQL
+driver dependencies are resolved by Mix; the SDK itself is not published to Hex.
+
+From a local Loom checkout, add this dependency to your product's `mix.exs`:
+
+```elixir
+{:loom_elixir, path: "../loom/packages/loom_elixir"}
+```
+
+For this release, use a tagged Git dependency:
+
+```elixir
+{:loom_elixir,
+ git: "https://github.com/absmach/loom.git",
+ tag: "v0.1.0",
+ subdir: "packages/loom_elixir"}
+```
+
+Alternatively, use `ref:` with an exact commit. Commit your host's `mix.lock`.
+The dependency chain is `loom_elixir → loom_core → loom_store`, with shared
+`loom_trace` support and PostgreSQL drivers supplied by `epgsql` and `pooler`.
+The Loom source projects come from the same checkout.
+The engine applications have their own Mix entry points; the root Rebar build
+is not used by Mix consumers. Copying only this SDK directory
+is insufficient; its native dependencies live in `apps/` in the checkout.
+
+Mix's [`:subdir` option](https://mix.hexdocs.pm/Mix.Tasks.Deps.html)
+selects the SDK project while retaining the full checkout for those dependencies.
+Use that option for Git consumption. Separate Hex packages have not been published.
+
+## Supervise an instance
+
+Add an instance to your application's children:
+
+```elixir
+entry = %{module: MyProduct.Draft, options: %{}, effect: :read_only}
+
+children = [
+  {Loom,
+   id: "my-product",
+   name: MyProduct.Loom,
+   storage: {:postgres, pool},
+   authorization: %{module: MyProduct.LoomPolicy, options: %{}},
+   operations: %{{"draft", "1"} => entry}}
+]
+
+Supervisor.start_link(children, strategy: :one_for_one)
+```
+
+`id` is a persistent binary storage namespace. `name` is an optional OTP name;
+local atoms, `{:global, term}` and `{:via, Registry, {registry, key}}` are supported.
+Client methods accept the name or returned PID. Distinct instances need distinct
+IDs, and each namespace has one active owner. A stable name follows supervisor
+restarts; a PID refers to that particular instance lifetime.
+
+Start a migrated PostgreSQL pool before supervising the instance:
+
+```elixir
+# Maintenance only, using separately configured migration credentials:
+{:ok, %{schema_version: 15}} = Loom.Postgres.migrate(migration_config)
+:ok = Loom.Postgres.grant_runtime(migration_config, "loom_runtime")
+
+# Runtime: the host owns pool lifetime and starts it before its instances.
+{:ok, pool} = Loom.Postgres.start_pool(:product_loom_pool, runtime_config)
+children = [{Loom, id: "product", storage: {:postgres, pool}, authorization: policy}]
+```
+
+Configuration requires `host`, `database`, `username` and `password` (binary or
+zero-arity callback), with verified TLS by default. See the [PostgreSQL profile](../../examples/postgres/README.md)
+for bounded pool/timeouts and the loopback-only plaintext test option. Startup
+checks the schema and never migrates it. Stop all instances before calling
+`Loom.Postgres.stop_pool(pool)`.
+
+PostgreSQL instances use a **temporary** child specification: database ownership
+loss shuts down the instance and its local work without automatically reacquiring
+a lock. The host must deliberately start the child again; interrupted work suspends
+for inspection. Do not override this with a permanent restart policy. This cannot
+undo external work already dispatched. Use the PostgreSQL effects/outbox helpers for host receipt boundaries; arbitrary
+external effects do not become atomic with workflow transitions.
+
+Public calls return `code: :unavailable` on operational store/lifecycle failures.
+Control API operational errors and process exits/timeouts also return
+`durability: :unknown`, since a command may already have committed before a later
+sync/read fails. This conservative marker does not assert that a write happened.
+Query failures return ordinary `:unavailable`; a directly observed lost COMMIT
+reply always carries the unknown marker.
+An unavailable/timeout response can have committed: retain the exact command ID
+and payload and inspect/replay its existing receipt after recovery. Never create
+a fresh command identity merely because an acknowledgement was lost.
+
+[PG-3 qualification](../../docs/archive/pg3-qualification.md) records engine/SDK
+coverage. The [PostgreSQL transition](../../docs/archive/design/postgresql-transition.md)
+is complete for its recorded scope; existing legacy data still requires explicit
+offline migration.
+
+Storage must be explicit: use `storage: {:postgres, pool}` for durable workflows
+or `storage: :ets` for ephemeral tests. Migrate the database and grant the runtime
+role before starting the pool and instance. Loading the SDK starts no instance and
+resets no store. Mnesia and its runtime backends are no longer packaged; legacy
+selection is rejected. Recover old data through the offline migration tools below.
+
+## Implement operations and policy
+
+```elixir
+defmodule MyProduct.Draft do
+  @behaviour Loom.Operation
+
+  @impl true
+  def execute(envelope, _options) do
+    title = envelope.input["workflow"]["title"]
+    Loom.Operation.result(envelope, :completed, %{"draft" => title})
+  end
+end
+```
+
+`envelope.input` contains `"workflow"` submission input, `"step"` input, and
+`"dependencies"` keyed by logical step IDs. Results are correlated to the exact
+operation; native code checks identity, bounds, deadline and current authority.
+Use binary keys for JSON objects and `:null` for JSON null. Module names/options
+come from trusted instance configuration, never submitted workflow data.
+
+Implement `Loom.Authorization.authorize/4` in your host policy module. It receives
+an action, trusted context, resource and configured policy options, and returns
+`:allow` or `:deny`. Resolve current permissions and verify approval receipts in
+your product. The callback must return promptly and must not synchronously call
+back into the same workflow owner. Missing policy, errors and all other return
+values deny access. Read, execute and complete authority are rechecked each time.
+See the [historical native policy contract](../../docs/archive/design/embedded-contracts-v1.md#implemented-native-apis)
+for exact action/resource shapes.
+
+## Effectful operations
+
+Register `:billable`, `:idempotent_mutation` or `:uncertain_mutation` for operations
+that may charge or change external state. The engine flushes the exact attempt
+intention to PostgreSQL before starting its worker. For effects, `:complete` authorization
+receives the envelope with an additional `:result` field. Verify its evidence/receipt
+against the exact operation and current host authority; a receipt string alone does
+not prove anything. Read-only completion retains its original envelope-only shape.
+
+An exception, invalid result, deadline expiry or revoked completion after invocation
+is uncertain for effects. Cancellation during an effect suspends the workflow;
+uncertainty overrides a requested cancelled/failed outcome. Recovery suspends
+unfinished runs without replay. There are no automatic retries, and
+`:idempotent_mutation` does not enable replay by itself. PostgreSQL commits lifecycle
+state/events/command receipts transactionally and synchronizes its local log before
+acknowledgement. ETS is ephemeral. Neither profile guarantees exactly-once external
+effects; the host owns its effect/receipt boundary.
+
+A host operation may implement optional `inspect/2` to look up existing evidence
+using the original envelope, without resubmitting or cancelling work. Request it with:
+
+```elixir
+command = Loom.Workflow.reconciliation(snapshot, "draft", attempt_id, "check-123")
+{:ok, _request_receipt} = Loom.reconcile(MyProduct.Loom, context, command)
+{:ok, evidence} = Loom.attempt(MyProduct.Loom, context, snapshot.workflow_id, "draft", attempt_id)
+# evidence.reconciliation reports checking/checked/failed/interrupted and the outcome.
+```
+
+Only an uncertain attempt in a suspended run qualifies. The host must authorize
+`:reconcile` and verify the correlated result through `:reconcile_complete`, which
+receives the original envelope with `:result` added. Final/safely-retryable observations
+require a host receipt. Checks run asynchronously in supervised jobs (five seconds,
+eight concurrent per instance, 32 per attempt). An accepted request never resumes the
+run. Identical replay does not invoke the inspector twice. Restart interrupts pending
+checks; a fresh command ID and revision are required for a new check. See the
+[historical outcome inspection contract](../../docs/archive/design/effect-reconciliation.md).
+
+External cancellation is a separate explicit action:
+
+```elixir
+command = Loom.Workflow.effect_cancellation(snapshot, "draft", attempt_id, "stop-123")
+{:ok, _request_receipt} = Loom.cancel_effect(MyProduct.Loom, context, command)
+```
+
+The adapter must have advertised optional `cancel/3` when the attempt was dispatched.
+It receives the original envelope, `%{command_id: "stop-123"}` and adapter options.
+The host grants `:cancel_effect` separately and verifies receipts through
+`:cancel_effect_complete`. A cancelled result must prove that the host fenced future
+effect acceptance; a stop request alone is insufficient. Completion may have won
+and should be returned truthfully. One cancellation is accepted per attempt; replay
+never sends it again, including after restart or timeout. Use inspection for a lost
+response. Both actions share the 32-action limit and leave the workflow suspended.
+Attempt evidence retains `cancellation_requested_at_unix_ms` independently of later
+observations. This does not track external resource cleanup or provide durable host
+fence/receipt storage by itself. Hosts using PostgreSQL for the mutation can opt into
+the helper below.
+
+## Remote submission adapters
+
+Opt in per registered operation with `dispatch: :submit`; synchronous `execute/2`
+remains the default. Implement `Loom.Operation.submit/2` and use the original
+operation identity as the host's idempotency key. Confirmed results, including
+`:running`, need `remote_ref` and a host-verifiable `receipt_ref`:
+
+```elixir
+Loom.Operation.result(envelope, :running, %{"state" => "accepted"},
+  remote_ref: remote_work_id, receipt_ref: verified_receipt_id)
+```
+
+The engine requires `:execute` and `:submit_operation`, then verifies the response
+through `:submit_complete`. The callback runs for at most five seconds or the original
+deadline, whichever is sooner. A running acknowledgement suspends the workflow for
+explicit outcome inspection; it does not automatically poll, resubmit or resume.
+Timeout and local job cancellation leave remote effects uncertain.
+
+Verified work references persist privately and reach `inspect/2` / `cancel/3` as
+`options.loom_remote_ref`. If the response was lost, look up the original operation
+identity. A different returned reference is rejected. Reference IDs must be opaque,
+not credentials. Attempt `submission` evidence exposes confirmation status and reference
+availability only. Local worker slots do not account for remote capacity or cost.
+See [historical remote submission](../../docs/archive/design/remote-submission.md) for the
+contract and the deterministic fixture's qualification boundary.
+
+## Offline legacy migration
+
+Legacy Mnesia sources must be exported with the separately pinned
+[offline exporter](../../tools/legacy_mnesia_export/README.md), then staged,
+projected, verified and explicitly activated using the
+[PostgreSQL importer](../../tools/postgres_import/README.md). Preserve source
+identity, receipt authority and host evidence. Current runtime packages contain
+no live `Loom.Import` API and never open a legacy directory.
+
+## Durable host effects
+
+`Loom.Effects` stores admissions, receipts and cancellation fences in PostgreSQL.
+Use a migrated pool and a stable namespace. Host business tables need explicit DDL.
+
+```elixir
+{:ok, effects} = Loom.Effects.open({:postgres, pool, "host-effects"}, 4096)
+{:ok, _accepted} = Loom.Effects.accept(effects, envelope)
+{:ok, result} = Loom.Effects.complete(effects, envelope, fn tx ->
+  {:ok, 1} = Loom.Effects.query(tx,
+    "INSERT INTO host_documents(operation_id, content) VALUES ($1, $2)",
+    [envelope.operation_id, "saved"])
+  %{"document" => "saved"}
+end)
+{:ok, ^result} = Loom.Effects.inspect(effects, envelope)
+{:ok, ^result} = Loom.Effects.cancel(effects, envelope)
+```
+
+The one-argument callback runs once per call in the receipt transaction. Use only
+trusted transactional SQL through its context; network, file and process effects
+cannot share that atomic boundary. Invalid output and callback errors roll back.
+An uncertain commit requires receipt inspection before retrying. `fence/2` can
+persist a cancellation tombstone before acceptance; missing evidence or a failed
+fence never proves cancellation. Completed work retains its original receipt.
+The namespace limit must match on reopen; receipts are never evicted.
+
+## Durable sender dispatch
+
+`Loom.Outbox` persists delivery/cancellation intent for a host-owned receiver that
+deduplicates the exact operation identity and fences its mutations. The host starts a PostgreSQL pool, supplies authenticated transport and supervises dispatch calls.
+
+```elixir
+{:ok, outbox} = Loom.Outbox.open({:postgres, pool, "host-outbox"}, %{limit: 4096, max_attempts: 8})
+{:ok, queued} = Loom.Outbox.enqueue(outbox, envelope, "receiver-v1")
+{:ok, snapshot} = Loom.Outbox.dispatch(outbox, envelope, %{
+  authorize: &MyHost.current_delivery_authority/3,
+  deliver: &MyHost.receiver_request/3,
+  verify: &MyHost.verify_receiver_evidence/4
+})
+# Persist cancellation intent; the receiver must still confirm the actual outcome.
+{:ok, _requested} = Loom.Outbox.request_cancel(outbox, envelope)
+```
+
+Callbacks receive action (`:deliver`, `:inspect` or `:fence`), destination and the
+original envelope; verification also receives the result. Authorization returns
+`:ok`, transport returns `{:ok, result}`, and verification returns `true` only for
+authentic evidence. Authority is checked before transport and after verification.
+All callbacks are bounded and run outside database transactions. Only verified
+completed/cancelled receiver results settle an entry.
+
+`pending/2` finds bounded due work; the host owns polling. Lost replies and dispatcher
+death preserve uncertainty and consumed attempts. A queued snapshot is not a remote
+receipt. Destination aliases must remain pinned to the same receiver ledger. This
+helper supports only qualified `:idempotent_mutation` operations and does not change
+workflow state or atomically enqueue an unrelated host mutation. See the
+[historical sender contract](../../docs/archive/design/durable-outbox.md) for bounds, races and
+restart qualification.
+
+## Submit and inspect
+
+```elixir
+context = %{
+  schema_version: 1,
+  scope: %{application: "my-product", tenant: "tenant-123", resource: "document-456"},
+  actor: %{id: "user-789", authority_ref: "host-authority-reference"}
+}
+
+workflow =
+  Loom.Workflow.new("draft",
+    definition_version: "1",
+    policy_version: "1",
+    limits: %{max_steps: 2, max_attempts: 1, max_duration_ms: 60_000,
+              max_output_bytes: 4096, max_cost_microunits: 0})
+  |> Loom.Workflow.operation("draft", "draft", "1")
+  |> Loom.Workflow.gate("accept", "host-acceptance-v1", dependencies: ["draft"])
+
+command = Loom.Workflow.submission(workflow, "submit-123", "host-run-123", %{"title" => "Hello"})
+{:ok, %{workflow_id: id}} = Loom.submit(MyProduct.Loom, context, command)
+{:ok, snapshot} = Loom.get(MyProduct.Loom, context, id)
+```
+
+Construct context from authenticated host state. The policy must validate the
+shown authority reference; it is not a built-in grant. Reusing a submission command
+ID with identical content returns the same workflow; different content conflicts.
+
+| Control API | Events and Query API |
+| --- | --- |
+| `Loom.submit(instance, context, command)` | `Loom.get(instance, context, workflow_id)` |
+| `Loom.decide_gate(instance, context, command)` | `Loom.list(instance, context, after_id: "", limit: 50)` |
+| `Loom.cancel(instance, context, command)` | `Loom.events(instance, context, workflow_id, after_sequence: 0, limit: 100)` |
+
+`Loom.events/4` accepts optional `types: ["workflow_gate_decided"]` (1–16 event type
+strings). Filtering precedes pagination; cursors remain workflow sequences and the
+same retention/read-authority rules apply. Omission returns all types. Gate steps
+in `Loom.get/3` expose a stable `gate_id` in every status, allowing exact correlation
+with retained approval decisions without deriving identity from step names or status.
+An expired decision event cannot be reconstructed from the current gate snapshot.
+
+`Loom.attempt(instance, context, workflow_id, step_id, attempt_id)` reads the exact
+attempt's persisted input, output, timing and captured log tail with fresh read
+authorization. Attempt IDs come from the snapshot step's `attempts`; snapshots show
+the latest five, with `attempt_count` for the total. Inputs/outputs exceeding 16 KiB
+are omitted with a digest. Logs are capped at the last 16 KiB; `log_truncated`,
+byte counts, `log_text_available` and `log_redaction: :unknown` describe their
+limits. `input_available`/`output_available` distinguish missing evidence from a
+captured JSON `null`. This query adds no live output capture or stream retention;
+hosts must supply safe values before storage. Authority references and operation
+completion receipts are excluded from the projection.
+
+When a snapshot contains a waiting gate, build a decision from that exact snapshot:
+
+```elixir
+{:ok, decision} = Loom.Workflow.decision(snapshot, "accept", "decision-123", :approve, host_receipt_ref)
+{:ok, receipt} = Loom.decide_gate(MyProduct.Loom, context, decision)
+```
+
+The builder binds revision, gate, candidate, evidence and policy version. Builders that
+check the snapshot and can refuse, such as `decision/5`, return `{:ok, command}` or
+`{:error, reason}`; pure builders (`submission/4`, `cancellation/3`, `resumption/2`,
+`reconciliation/4`, `retry/4`) return the command map directly. Your host
+must obtain the receipt for that exact approval. A stale decision returns an error;
+refresh the snapshot and re-evaluate authorization before deciding again.
+`Loom.Workflow.cancellation(snapshot, command_id, reason)` similarly retains the
+expected revision. Native command errors remain structured versioned maps.
+
+## Bulk cancellation
+
+Freeze the exact snapshots reviewed by the operator, including their revisions:
+
+```elixir
+command = Loom.Workflow.bulk_cancellation(reviewed_runs, "bulk-stop-42", "Stop this selection")
+{:ok, batch} = Loom.bulk_cancel(instance, context, command)
+{:ok, current} = Loom.bulk_result(instance, context, "bulk-stop-42")
+```
+
+A batch accepts 1..20 distinct runs. Its command ID binds the full target set,
+revisions and reason to the current scope and creator. Reordering is harmless;
+changing the decision conflicts. Each item uses normal cancellation authority and
+revision checks, so changed runs are rejected instead of silently refreshed.
+Batch authority is `:bulk_cancel`; receipt queries require `:read_bulk`, and
+unreadable workflow outcomes are withheld. Host policies must opt into these actions.
+
+Inspect per-item results: `:accepted` is cancellation acceptance, `:rejected` is a
+definitive refusal, and `:pending` requires explicit identical resubmission.
+`:complete` means every item has an outcome; it does not prove external effects
+stopped. Preserve the original command after a timeout or disconnect: its derived
+per-run receipts prevent duplicate transitions. No background process resumes
+pending batches. The dashboard optionally exposes selection, confirmation and
+receipt inspection through this contract. See the
+[historical bulk contract](../../docs/archive/design/bulk-cancellation.md) for recovery,
+retention, execution-budget and authorization details.
+
+## Runtime local worker capacity
+
+```elixir
+{:ok, current} = Loom.capacity(instance, context)
+command = Loom.Capacity.change(current, "maintenance-42", 0, "Drain local workers")
+{:ok, receipt} = Loom.set_capacity(instance, context, command)
+{:ok, receipt} = Loom.capacity_result(instance, context, "maintenance-42")
+```
+
+`max_workers` accepts 0..1024. Zero pauses new starts; active work drains without
+cancellation. Raising the limit starts eligible queued work. Fetch a fresh snapshot
+and use a new command ID to change it again. Exact replay returns the original
+receipt without reverting a newer limit. A timeout may already have committed.
+
+The host must grant instance-wide `:manage_capacity` with resource
+`%{instance_id: id, command: exact_command}`; this affects all tenants/scopes in the
+instance. `:observe_capacity` permits current state and the creator's scoped receipt
+reads. Ordinary workflow permission does not grant administration.
+
+PostgreSQL persists the ceiling and receipts across restart/restore using store schema
+5. Boot `capacity.max_workers` seeds revision zero once; later boot changes do not
+override stored settings. ETS is ephemeral after full instance loss. Outstanding
+reservations, deadlines, budgets, remote work and suspended workflow recovery keep
+their existing semantics. The dashboard currently observes the limit; edit controls
+are a separate next slice. See the [historical capacity contract](../../docs/archive/design/runtime-capacity.md).
+
+## Bulk retries
+
+Use reviewed snapshots with verified retry-safe continuation candidates:
+
+```elixir
+command = Loom.Workflow.bulk_retry(reviewed_runs, "bulk-retry-42", "Verified retry-safe evidence")
+{:ok, batch} = Loom.bulk_retry(instance, context, command)
+{:ok, current} = Loom.bulk_result(instance, context, "bulk-retry-42")
+```
+
+Each of 1..20 distinct runs binds its revision, step and original attempt. The
+native engine still enforces verified retry-safe evidence, current `:bulk_retry`
+and per-item `:retry` authority, schedule ownership, limits and compatible
+registrations. Inputs, deadlines and original evidence are preserved. The reason
+is stored in the batch audit, not passed as a new operation input.
+
+Receipts have `operation: :retry`; inspect it before offering operation-specific
+controls. Batch IDs share cancellation's scoped namespace, so an ID cannot be
+reused for a different operation. Exact replay recovers outcomes without repeating
+accepted admissions. `:accepted` does not prove dispatch or success; a restarted
+run may remain suspended. Pending items require explicit identical resubmission.
+The dashboard supports opt-in retry selection, exact preview and typed receipts. See the
+[historical bulk retry contract](../../docs/archive/design/bulk-retry.md).
+
+## Subscribe with bounded delivery
+
+```elixir
+{:ok, subscription} = Loom.subscribe(MyProduct.Loom, context, id, after_sequence: saved_cursor)
+
+receive do
+  {:loom_events, ^subscription, events, cursor} ->
+    process_events(events)
+    :ok = Loom.Subscription.ack(subscription, cursor)
+end
+```
+
+A subscription is linked to its caller and monitors its subscriber. It reads
+through the authorized Events and Query API, and holds at most one unacknowledged
+page. Only the subscriber can acknowledge the exact delivered cursor. Processing
+and acknowledging batches allows the next authorized read. The default poll
+interval is 250 ms; no polling occurs while acknowledgment is pending.
+
+On failure it sends `{:loom_subscription_error, pid, error}` and stops normally.
+Reconnect with fresh context and your last processed cursor. Deduplicate by
+workflow ID and event sequence when replaying a page. Cursor persistence belongs
+to the consumer; these subscriptions are not a durable message broker. Event/state
+writes commit atomically. Already delivered
+content cannot be retracted after permission revocation.
+
+Opt in to `event_history_limit: 1000` (1..10,000) to retain that many versioned
+events per new workflow. The limit is persisted per workflow; changing startup
+configuration does not prune older workflows. Omission retains unlimited history.
+Snapshots and event pages expose `event_history` with the retained cursor bounds.
+`cursor_expired` and `cursor_ahead` errors include `oldest_cursor` and `latest_cursor`;
+a subscription reports the error and stops. Read a fresh snapshot and subscribe
+from its revision, or query from `oldest_cursor` to inspect retained events.
+Command receipts/audit evidence and accounting records remain retained after events
+expire. See [event history](../../docs/archive/design/event-history.md) for recovery,
+backup cursor assumptions and storage bounds.
+
+For host supervision, `Loom.Subscription.child_spec/1` requires an explicit
+`:subscriber` PID and uses temporary restart semantics. This lets a view own its
+subscription while the host chooses when and under which authority to reconnect.
+
+## Execution activity
+
+Enable activity by supplying `activity: %{module: MyRedactor, options: %{}}` in the
+instance options. `MyRedactor` implements `Loom.Activity.redact/2`; it receives a
+complete record and must return `{:ok, safe_record}` or `:drop`. Dropped records
+become content-free notices. Exceptions and invalid returns deny capture. The host
+must sanitize text **and metadata**, and exclude private model reasoning. This is
+an explicit host policy boundary, not a built-in universal secret detector.
+
+Inside an operation's `execute/2`, the engine injects a callback in the options:
+
+```elixir
+Loom.Activity.emit(options, %{
+  schema_version: 1, kind: :log, level: :info,
+  text: "Validation started", metadata: %{"tool" => "test-runner"}
+})
+```
+
+Only the owning worker can invoke this callback, during its active execution.
+Every append rechecks native `:activity_append` authority with the exact operation
+envelope. Grant this action separately in host policies. A synchronous append is
+acknowledged after the redacted history is written and synced; no producer mailbox
+or detached background logger is created. A record permits `:log`/`:event`, levels
+`:debug`/`:info`/`:warning`/`:error`, up to 2048 UTF-8 text bytes and optional JSON
+metadata, with a 4096-byte encoded record limit. The last **64 records** per attempt
+are retained; further capture is rejected after **1024 accepted records**. Producers
+must handle errors such as `:forbidden`, `:redaction_failed`, `:invalid_activity`
+and `:capture_limit_reached`. Retention is by record count, not wall-clock age;
+completed-attempt cleanup remains host lifecycle work. Total storage across an
+unbounded number of workflows is not bounded by these per-attempt limits.
+
+Hosts may use the dashboard's optional [historical execution metadata convention](../../docs/archive/design/model-activity.md)
+for agent/model/tool events and individual reported token counts. These stay
+host-owned JSON and pass through the same redactor. Activity retention is not a
+durable usage ledger; missing usage stays unknown and reports never settle charges.
+
+For explicitly instrumented calls, `Loom.Span` records complete snapshots with
+stable IDs and parent relationships in reserved `metadata["loom_span"]`:
+
+```elixir
+{:ok, model} = Loom.Span.start(options, :model, "Draft response")
+{:ok, tool} = Loom.Span.start(options, :tool, "Search documents", parent: model)
+# Run the instrumented work; report the observed outcome explicitly.
+{:ok, _} = Loom.Span.finish(options, tool)
+{:ok, _} = Loom.Span.finish(options, model)
+
+{:ok, page} = Loom.spans(instance, context, workflow_id, step_id, attempt_id)
+```
+
+Handle capture failures according to your host policy; these reports do not change
+engine outcomes or settle charges. The owning worker must emit them while active.
+The host redactor must approve the complete snapshot; removing it returns
+`:span_withheld`. Up to 64 spans and eight parent levels are retained independently
+of rolling logs, within the shared 1024-activity-record capture budget. Parents
+must already exist in the same attempt. Only running-to-terminal updates and
+identical snapshot replays are accepted; conflicting identities/outcomes fail.
+Missing finishes remain unknown. Raw reports distinguish `producer_unix_ms` from
+`adapter_observed_unix_ms`; observed intervals include event buffering/delivery.
+`Loom.spans/6` uses fresh scope/read authorization;
+`after_sequence` pages insertion ordinals, so refresh from zero to see updated
+endpoints. See the [historical explicit span contract](../../docs/archive/design/attempt-spans.md).
+
+For counters that must survive the rolling window, use `Loom.Measurements.report/2`
+during the local operation and `Loom.measurements/5` to inspect all retained attempts
+of a workflow. `Loom.attempt/5` includes the retained report. This optional
+[historical absolute measurement contract](../../docs/archive/design/attempt-measurements.md)
+requires `:report_measurements` authority; repeated identical reports are idempotent
+and contradictory reports make coverage unknown. Reports remain unverified and do
+not affect budget settlement. Late reporting and corrections are not supported yet.
+
+```elixir
+{:ok, page} = Loom.activity(instance, context, workflow_id, step_id, attempt_id,
+  after_sequence: 0, limit: 64)
+
+{:ok, sub} = Loom.subscribe_activity(instance, context, workflow_id, step_id, attempt_id,
+  after_sequence: last_processed_cursor, limit: 32)
+receive do
+  {:loom_activity, ^sub, page} ->
+    # Process entries, including page.gap/cursor_ahead; deduplicate by attempt/sequence.
+    :ok = Loom.ActivitySubscription.ack(sub, page.next_cursor)
+end
+```
+
+Queries bind workflow, logical step and attempt, and recheck `:read` authority.
+Pages report first/last sequence, retention gaps, a cursor ahead of history,
+capture limits and whether capture is configured. The subscription permits one
+unacknowledged page; even its first empty page carries capture metadata. Reconnect
+from a processed cursor with fresh authority. An evicted range is reported rather
+than silently presented as complete. Activity is stored independently of workflow
+revisions and snapshots; it does not advance the workflow event cursor.
+
+Process adapters can use `Loom.Activity.LineBuffer` to frame byte chunks into
+complete lines before redaction. It bounds partial lines to 2048 bytes by default and withholds
+an entire overlong/invalid line instead of leaking separately redacted fragments.
+This cannot detect secrets deliberately spread across separate logical records;
+the host must choose an appropriate policy. Callback errors stop further delivery
+and are available in `buffer.error`. Structured adapters can set `max_line_bytes:`
+in `LineBuffer.new/2`, up to 65536, to parse bounded provider envelopes before
+selecting public fields. This does not increase native record limits. Never emit
+raw provider payloads as activity; only an explicit public-field allowlist may
+reach the host redactor and storage.
+
+## Run the consumer fixture
+
+The [embedded host](../../examples/embedded_host) starts two instances, executes
+draft → review → approval, cancels the other run, and consumes scoped events.
+Its policy is explicitly a fixture policy. Product integration must supply real
+authorization and receipt handling.
+
+```sh
+cd examples/embedded_host
+mix test
+# Configure and explicitly migrate PostgreSQL as described in the host README.
+mix run -e ':ok = EmbeddedHost.run()'
+MIX_ENV=prod mix release
+```
+
+`Loom.Testing.fixture/0` loads the same definition used by Erlang tests.
+`Loom.Testing.await_status/5` provides bounded test polling. These helpers install
+no policy. For the SDK's own tests, run `mix test` in `packages/loom_elixir`.
+
+From the repository root, `python3 scripts/check_postgres_embedded.py --output
+/tmp/loom-embedded-postgres-check` provisions disposable databases and tests fresh
+path and commit-pinned Git consumers. It removes the original source snapshot,
+builds the fetched consumer's release, and checks two normal boots plus abrupt
+halt/recovery at approval gates. Original submission receipts and both isolated
+namespaces survive; Mnesia is absent and coding applications are absent.
+The [host README](../../examples/embedded_host/README.md) documents runtime
+configuration and explicit migration. The package checker is invoked by the PostgreSQL runner with its disposable databases. These checks
+need local Mix/Git tooling and Hex cache/network; the PostgreSQL wrapper also
+requires the database fixture toolchain.
+
+## Optional dashboard
+
+Phoenix hosts can mount [Loom Dashboard](../loom_dashboard/README.md) over the same
+instance and authorization context. It supplies Runs and Run detail through this
+SDK, with packaged styles and small graph hooks. See the
+[runnable dashboard host](../../examples/dashboard_host/README.md).
+
+## Coding application
+
+Coding belongs to [Loom Code](../loom_code/README.md), not an engine profile. Generic
+instances reject `profile: :coding`. SDK dependencies contain no repository, agent,
+review, merge or coding-context modules. Existing native workflows keep the same
+public API. Legacy data requires the explicit offline migration procedure. See
+[ADR 0005](../../docs/archive/decisions/0005-loom-code-application.md).
+
+### Outstanding operation capacity
+
+Set `capacity: %{max_workers: 4, max_outstanding: 20}` on the instance to bound
+outstanding attempts independently of local worker slots. `max_outstanding` defaults
+to `:infinity`; zero closes new operation admission. Queued and unresolved dispatched
+attempts hold capacity across PostgreSQL restart. At the limit, the new attempt is denied
+before dispatch and its step fails; no automatic retry is performed. Confirmed terminal
+settlement releases capacity. Retry-safe but unresolved attempts retain their slot.
+
+Attempt summaries and `Loom.attempt/5` expose `capacity.status` (`:held`, `:released`,
+`:denied`), `reason` and `limit_at_admission` (integer or `:null`). Changing the host's
+startup ceiling affects new admissions. This is operation accounting; unknown usage
+and provider costs remain unknown. See the [historical capacity contract](../../docs/archive/design/operation-capacity.md)
+for restart, legacy records, scope and current scan-based admission limits.
+
+### Durable operation budgets
+
+Opt in with instance `budget_microunits: 1_000_000` and an explicit
+`reserve_microunits` on each operation registration. Admission also enforces the
+workflow's `limits.max_cost_microunits`. Values are nonnegative integers; the host
+owns their denomination. Omission leaves budgeting disabled.
+
+Return final `usage_microunits` using `Loom.Operation.result/4`, with a receipt.
+The separate `:settle_usage` policy must verify its final total. Verified usage replaces
+the reservation once; unknown usage keeps it reserved and overruns count in full.
+`Loom.reconcile/3` can also check missing usage for a terminal attempt without changing
+its accepted result or rerunning work. Attempt `budget` evidence distinguishes unknown
+from verified zero and exposes no receipts. See the [historical budget contract](../../docs/archive/design/operation-budgets.md)
+for examples, legacy-history admission denial, restart and current limitations.
+
+For an already verified charge, use `Loom.Workflow.usage_correction(snapshot, step_id,
+attempt_id, command_id, new_total, receipt_ref, reason)` and pass its validated command
+to `Loom.correct_usage/3`. The new amount is an absolute total. The host's separate
+`:correct_usage` policy must verify the receipt against the complete command,
+original operation envelope and original settlement. Corrections preserve those
+originals and append bounded audit history. Unknown reservations stay held. Exact
+replay rechecks current authority and returns the same receipt without adjusting
+twice. Budget projections expose original/effective usage and correction count.
+
+## Explicit continuation
+
+After outcome inspection verifies every dispatched operation completed, a suspended
+workflow may continue its never-dispatched steps:
+
+```elixir
+{:ok, snapshot} = Loom.get(instance, context, workflow_id)
+command = Loom.Workflow.resumption(snapshot, "resume-command-id")
+Loom.resume(instance, context, command)
+```
+
+The host must authorize `:resume`. Completed outputs/approvals, original deadline,
+cumulative attempts and budget charges are preserved. `snapshot.continuation` explains
+eligibility and remaining limits. Unknown/failed/cancelled dispatched work cannot be
+resumed. Restart requires another explicit command; old receipt replay starts no work.
+Hosts must retain compatible versioned registrations; older runs without the initial
+registration pin cannot resume. See [historical workflow continuation](../../docs/archive/design/workflow-continuation.md).
+
+## Explicit retry
+
+```elixir
+{:ok, snapshot} = Loom.get(instance, context, workflow_id)
+command = Loom.Workflow.retry(snapshot, step_id, attempt_id, "retry-command-id")
+Loom.retry(instance, context, command)
+```
+
+Only a host-verified `safely_retryable` inspection of the exact latest dispatched
+attempt qualifies. The host separately authorizes `:retry` against the original
+envelope, `result` certificate, `command` and `definition`. Executors receive an
+optional private `retry_of` proof and must verify the original fence at their effect
+boundary. Unknown/failed/cancelled status alone never grants retry.
+
+The original attempt is retained as `:superseded`; the new attempt gets its own ID,
+generation and reservation. Prior charges, unknown usage, attempt limits and the
+original deadline remain in force. One retry target is supported per command; other
+unresolved dispatched work blocks acceptance. This command creates no retry schedule.
+See [historical explicit retry](../../docs/archive/design/explicit-retry.md).
+
+
+## Delayed retry
+
+```elixir
+command = Loom.Workflow.schedule_retry(snapshot, step_id, attempt_id,
+  "schedule-command", System.system_time(:millisecond) + 60_000)
+Loom.schedule_retry(instance, context, command)
+
+{:ok, pending} = Loom.get(instance, context, workflow_id)
+Loom.cancel_retry(instance, context, Loom.Workflow.cancel_retry(pending, "cancel-schedule"))
+```
+
+One explicitly authorized pending schedule per workflow survives PostgreSQL restart.
+Both `:schedule_retry` and `:retry` authority, current retry-safe evidence, contract
+and original limits are checked when due and through invocation. A fresh attempt
+needs its own reservation. The due time is an absolute not-before bound, strictly
+before the original deadline; polling and admission can delay execution.
+
+Cancellation needs separate `:cancel_retry` authority and wins only before activation.
+A consumed schedule interrupted by restart needs fresh recovery; receipt replay
+never reactivates it. Inspect `snapshot.continuation.retry_schedule` for its status,
+time, reason and lifetime count (maximum 32). See [historical delayed retry](../../docs/archive/design/delayed-retry.md)
+for clock, discovery and backup/restore boundaries.
+
+
+## Bounded repairs
+
+Declare an operation with a direct evidence dependency and a shared serial group:
+
+```elixir
+Loom.Workflow.operation(workflow, "repair-1", "draft.repair", "1",
+  dependencies: ["review-1"],
+  repair: %{group_id: "draft", evidence_step: "review-1",
+    max_repairs: 3, max_no_progress: 1})
+```
+
+The completed source result supplies `progress` fingerprints and a `:repair` or
+`:satisfied` decision, plus a receipt verified by fresh host `:repair` authorization.
+Loom counts persisted admissions, blocks repeated candidates/unchanged progress and
+preserves those bounds through retries/restart. Satisfied steps carry the exact
+source output forward without invoking an executor or reserving new cost; approval
+gates remain. See [historical repair progress](../../docs/archive/design/repair-progress.md)
+for the evidence schema, ordering, authority resource and conservative failure rules.
+
+## Creation-cohort aggregates
+
+`Loom.aggregate(instance, context, created_from_unix_ms: from, created_before_unix_ms: before)`
+returns status totals and terminal-duration coverage over the half-open creation
+interval. Optional `search`/`status` filters match `Loom.list/3`. Both APIs enforce
+current `:list` and per-workflow `:read` authority. `Loom.list/3` accepts the same
+optional pair of bounds and includes `aggregate` across all matching pages,
+independent of `after_id` and `limit`. Missing durations remain unknown.
+
+See the [historical contract, consistency boundaries and measured costs](../../docs/archive/design/workflow-aggregates.md).
+Collection reads use the transactional creation index with a candidate `scan_limit`
+of at most 10,000 (also the default), before search/status/read filtering. Oversized
+ranges return `:query_limit_exceeded`. `Loom.list/3` supports `order: :created_desc`
+and `cursor: page.next_cursor`; changing cursor scope/range/filters returns
+`:invalid_cursor`. Original `after_id` ordering remains the default SDK behavior.
+
+The PostgreSQL runtime requires schema 15. Apply migrations and runtime grants
+explicitly before startup; opening an instance does not migrate or create a backup.
+Back up the entire engine schema, host tables and external evidence together.
+See [Configuration](../../docs/configuration.md#durable-storage) and
+[Operations](../../docs/operations.md#first-deployment-and-upgrades). Historical
+Mnesia index names and automatic opening-time upgrades do not apply to this runtime.
+
+## Execution cohort observations
+
+Add `include_execution: true` to `Loom.list/3` or `Loom.aggregate/3` to include
+operation/version step states and local active/queued counts across all readable
+matching workflows. List responses place this in `aggregate.execution`; aggregate
+responses place it in `execution`. Counts follow the same scope, range and filters.
+The optional projection has a separate status, 10,000-step/256-operation-version/
+256-KiB bounds, and separately timestamped local observations. Timeout returns
+unknown counts rather than stale or zero values. The host must allow
+`:observe_capacity` with resource `%{instance_id: id}` to disclose the shared worker
+limit. This permission grants no additional workflow access.
+
+The local counts describe worker leases; remote health remains unknown.
+`execution.outstanding_reservations` separately reports durable held/released/denied
+attempt counts and its own timestamp. `attempt_scan_limit` (1..10,000, default
+10,000) bounds readable matching attempts including settled/retried history.
+Overflow gives that subprojection `:query_limit_exceeded` without partial counts.
+The shared outstanding-operation ceiling uses the same `:observe_capacity`
+authority, with explicit finite/unlimited/hidden states. See the
+[original reservation design](../../docs/archive/design/reservation-observability.md).
+Hidden/out-of-range work can use the shared pool; visible counts cannot establish
+free capacity. See the [historical contract](../../docs/archive/design/execution-observability.md).
+
+## Finish-time observations
+
+```elixir
+{:ok, history} = Loom.history(instance, context,
+  from_unix_ms: from, before_unix_ms: before, bucket_ms: 3_600_000)
+```
+
+This separate half-open finish interval includes runs created earlier. `summary`
+and up to 120 `buckets` report current completed/failed/rejected/cancelled counts,
+normalized finishes/hour, failed share and known/unknown duration coverage with
+nearest-rank p50/p95. Duration includes waiting since initial creation. Empty
+samples and reversed/missing timestamps stay unknown. Retry/continuation can change
+previous buckets: this is current retained state, not an immutable event ledger.
+
+Optional `search`, `status` and `scan_limit` retain list/read authority. The scan
+bound (default/max 10,000) includes terminal candidates with missing finish timestamps
+from all time in that scope/status, before search/read filtering. Such readable
+matching records appear in `unplaced_terminal_count`, make `complete` false and are
+excluded from interval totals. Overflow returns an error without partial counts.
+See the [original finish-time design](../../docs/archive/design/finish-time-observability.md).
+
+## Host-reported executor inventory
+
+Configure `executor_inventory: %{module: MyHost.Inventory, options: %{},
+stale_after_ms: 30_000}` and implement `Loom.ExecutorInventory.snapshot/2`.
+`Loom.executors(instance, context)` reads the exact authorized scope independently
+of workflow ranges/filters. Hosts explicitly grant `:observe_executors` for the
+collection and `:observe_executor` per row. These permissions cover shared reported
+executor metrics and are separate from local `:observe_capacity` authority.
+
+Reports contain up to 128 rows / 64 KiB, with ID/name/scope, reported health and
+optional observation time/activity/concurrency. The engine rejects invalid or
+duplicate reports, bounds the callback, removes foreign/denied rows, and marks
+stale/future/missing observations with unknown current health/capacity. Unknown
+counts remain `:null`; a failed query does not reuse an old healthy report.
+A successful empty result means no visible reported entries, not an empty physical
+fleet. Providers own trusted collection, identities, clocks, caching and probe limits.
+This API neither dispatches work nor changes reservations. No storage upgrade is
+introduced. See the [historical contract](../../docs/archive/design/executor-inventory.md).
+
+## Creation-cohort usage
+
+`Loom.list/3` and `Loom.aggregate/3` accept `include_usage: true`. The dashboard's
+Runs page displays this **Usage** panel automatically. Effective verified charges
+include accounting corrections and all retained attempts, including failures and
+superseded retries. Reservations stay separate; a total remains unknown until every
+stored attempt has accounted usage or was released/denied before dispatch.
+The workflow creation range selects the cohort; these are current charges, not
+spending during that interval. Existing list/read permissions apply, and bounded
+refusals preserve run totals. See the [historical usage contract](../../docs/archive/design/usage-observability.md)
+for coverage, integer limits, recovery and measurements.
+
+## API telemetry and Prometheus
+
+Enable `telemetry: true` on an instance to collect bounded in-memory API counters
+and latency histograms. `Loom.telemetry(instance, context)` requires separate native
+`:observe_telemetry` authority for `%{instance_id: id}`; this is instance-wide data
+across every scope, not an own-tenant workflow view. Counters reset on instance
+supervisor restart and are not restored with durable workflows.
+
+`Loom.Telemetry.prometheus(instance, context)` rechecks authority and returns
+`{:ok, text}` or an error with no samples. Use `Loom.Telemetry.content_type/0` for
+the host's scrape response. The SDK starts no exporter or HTTP endpoint; the host
+owns scrape authentication, transport and target labels. See the
+[historical telemetry contract](../../docs/archive/design/api-telemetry.md) for fixed labels,
+reply-versus-workflow semantics, excluded observations, overflow and measurements.
+
+
+## Runtime outstanding-operation admission
+
+```elixir
+{:ok, current} = Loom.outstanding_capacity(instance, context)
+command = Loom.Capacity.outstanding_change(current, "close-maintenance", 0, "Drain outstanding work")
+{:ok, receipt} = Loom.set_outstanding_capacity(instance, context, command)
+{:ok, saved} = Loom.outstanding_capacity_result(instance, context, "close-maintenance")
+```
+
+Requires separate `:manage_outstanding_capacity` instance administration; current
+state and creating actor/scoped receipt reads require `:observe_capacity`. Limits
+are 0..1,000,000; pass `nil` to the builder for unlimited (native/SDK projection
+`:null`). Zero refuses new operation admissions, while already admitted queued,
+active and remote work retain their reservations. Workflow submission stays open;
+a newly ready operation denied by capacity fails under the existing rules.
+
+Fetch a fresh revision before changing the limit again. Reopening does not retry
+previous denials. Stored settings override later startup defaults; old command
+replay returns its receipt without restoring its limit. Local worker slots and
+budgets remain independent. The dashboard reservation panel observes the effective
+limit; hosts can separately opt into its dashboard editor with finite/zero/unlimited
+previews, required reasons and passive receipt links. See the
+[historical admission contract](../../docs/archive/design/runtime-outstanding-capacity.md)
+for the original transaction ordering and recovery rationale. Current upgrade and
+restore instructions are in [Operations](../../docs/operations.md).
+
+
+## Admission holds and the attention inbox
+
+To pause for an operator when outstanding capacity or budget denies admission, set
+`admission_policy: :suspend` on the workflow definition (or pass it to
+`Loom.Workflow.new/2`). Omitted or `:fail` preserves terminal denial.
+
+```elixir
+definition = Map.put(definition, :admission_policy, :suspend)
+{:ok, page} = Loom.attention(instance, context, kind: :capacity_blocked, limit: 20)
+# After reviewing the exact workflow and current limits:
+{:ok, run} = Loom.get(instance, context, workflow_id)
+{:ok, receipt} = Loom.resume(instance, context,
+  Loom.Workflow.resumption(run, "reviewed-admission-resume"))
+```
+
+The all-age, authorized inbox supports `:all`, `:approval_needed`, `:outcome_unknown`,
+`:recovery_required`, `:cleanup_unconfirmed`, `:capacity_blocked`, and `:budget_blocked`.
+Rows carry stable issue IDs, exact step/attempt targets, recorded issue/run ages and
+bounded keyset pagination. Counts exclude unauthorized workflows. Query-bound errors
+never return partial totals. See the [historical issue contract](../../docs/archive/design/dashboard-attention-inbox.md).
+
+A denied attempt has not dispatched. `run.admission_hold` supplies the recorded hold
+and current limit probe; `run.continuation` supplies actual resume eligibility.
+Changing limits does not resume a hold. Explicit resume checks current authority,
+revision, original limits and all prior outcomes, then performs fresh admission.
+Denied attempts consume the original attempt allowance; rejected resume checks do
+not. A suspended run may also be cancelled through `Loom.cancel/3` when its
+`admission_hold` projection says `cancellable`, including after a service restart.
+All attempts must be settled, runtime bindings stopped, and orchestrated child
+obligations resolved. Unresolved external effects must first be reconciled.
+Workflow budget ceilings remain immutable, and ordinary worker queueing creates no
+attention issue. No database migration is required.
+
+## Runtime instance budget administration
+
+```elixir
+{:ok, current} = Loom.budget(instance, context)
+command = Loom.Budget.change(current, "budget-review", 2_000_000, "Reviewed allowance")
+{:ok, receipt} = Loom.set_budget(instance, context, command)
+{:ok, saved} = Loom.budget_result(instance, context, "budget-review")
+```
+
+Separate `:manage_budget` instance authority permits changes; `:observe_budget`
+permits current settings and creating-actor/scoped receipts. Limits are integer
+microunits from 0 through 9,007,199,254,740,991. Explicit builder `nil` disables
+new accounting admission checks (native/SDK projection `:null`); existing charges
+and reservations remain. Zero can still admit free operations when existing charges
+and reservations are zero. The host owns the denomination; Loom does not price tokens.
+
+Changes bind an exact revision and reason, persist across PostgreSQL restart and reject
+stale previews. Exact replay only returns the historical receipt. Startup defaults
+seed the setting once. Lowering preserves existing work and accounting; raising does
+not retry denials or resume workflows. Enabling after unaccounted work fails closed.
+Switching accounting mode also retains the existing continuation compatibility check.
+The dashboard now offers a separately opted-in budget editor with finite/disabled
+choices, exact confirmation and passive historical receipts. See the
+[historical runtime budget contract](../../docs/archive/design/runtime-budget.md).
+
+
+## Recurring workflow schedules
+
+UTC cron expressions and fixed intervals have native/SDK creation, pause/resume, manual triggers and
+durable occurrence history. Start with a registered workflow and trusted context:
+
+```elixir
+create = Loom.Schedule.create(definition, "hourly-report", "create-hourly", %{},
+  interval_ms: 3_600_000,
+  start_at_unix_ms: System.system_time(:millisecond) + 60_000,
+  misfire: :coalesce,
+  misfire_grace_ms: 1_000,
+  reason: "Reviewed hourly report")
+{:ok, _} = Loom.create_schedule(instance, context, create) # paused by default
+{:ok, current} = Loom.schedule(instance, context, "hourly-report")
+{:ok, _} = Loom.trigger_schedule(instance, context,
+  Loom.Schedule.trigger(current, "test-hourly", "One manual check"))
+{:ok, history} = Loom.schedule_history(instance, context, "hourly-report")
+{:ok, _} = Loom.set_schedule(instance, context,
+  Loom.Schedule.change(current, "enable-hourly", true, "Enable reviewed cadence"))
+{:ok, page} = Loom.schedules(instance, context, limit: 20)
+{:ok, receipt} = Loom.schedule_result(instance, context, "test-hourly")
+```
+
+Use `Loom.Schedule.cron(definition, id, command_id, input, "0 */2 * * *", options)`
+for a numeric five-field calendar. Set `timezone: "Europe/Paris"` (or another
+bundled IANA name); UTC is the default. Pass the same start, misfire, grace and
+reason options, without `interval_ms`. Cron supports wildcards, ranges, lists and steps;
+Sunday is 0 or 7. Restricted day-of-month and weekday fields use OR, while wildcard
+fields use AND. Dates are bounded through 2199 and impossible calendars are rejected.
+`Loom.Schedule.next_cron(expression, timestamp_ms, timezone)` previews the next
+matching occurrence as a UTC instant, inclusive and rounded up. The two-argument
+form uses UTC. See [Scheduling](../../docs/scheduling.md) for DST behavior and
+retained timezone rules. Cron grace must be less than 60 seconds; missed
+slots coalesce without replaying every minute.
+
+To pause, fetch a fresh snapshot and use `Loom.Schedule.change(current, new_id,
+false, reason)`. Pause preserves already claimed occurrences and workflows. Manual
+triggers work while paused and do not change the automatic cadence. Replaying the
+same command returns its original receipt; reads and receipt replay create no work.
+
+`coalesce` submits only the latest due slot after an outage or pause. `skip` also
+discards that latest slot if its lateness exceeds `misfire_grace_ms`. Both record
+missed counts and advance the persisted cursor. Grace must be smaller than the
+interval. Fixed intervals span 1 second through 365 days and require UTC; they
+measure elapsed time rather than a local calendar. Cron supports IANA timezones.
+The schedule overlap policy and normal admission, worker, workflow and budget
+limits determine whether another occurrence can run. Definitions/input and
+timing are immutable; pause and create a new schedule to change them.
+
+Hosts map separate `:manage_schedules`, `:trigger_schedule`, `:run_schedule`,
+`:list_schedules` and `:read_schedule` capabilities. Actual submission still requires
+`:submit`. Automatic occurrences recheck current authority using the creating actor's
+context. Trigger history hides workflow links without normal `:read` permission.
+At most 128 schedules per instance are retained in this local profile; history and
+receipts have no expiry. See the [historical recurring schedule contract](../../docs/archive/design/recurring-schedules.md)
+for original delivery semantics. [Scheduling](../../docs/scheduling.md) owns the
+current timezone and schema upgrade contract.
+
+Test from the repository root with `python3 scripts/check_host_recurring_schedule.py`.
+It runs deterministic workflows across four disposable VMs and checks both submission
+crash windows and full restore without using providers or existing preview stores.
+
+
+### Late attempt reports and durable identities
+
+Use `Loom.report_attempt(instance, trusted_context, command)` for host/deployer
+reporting during or after execution. Supply exact workflow/step/attempt IDs,
+`schema_version: 1`, a stable `command_id`, `expected_revision` (initially 0), a
+nonblank `reason`, and `measurements` and/or `attribution`. Current `:report_attempt`
+authority is required even on replay. Supplied counters replace the absolute
+snapshot; they are never added again. `Loom.attempt/5` returns current measurements
+and `attempt_report` revision/history. These reports do not settle financial usage.
+
+The contract retains up to 32 audited revisions per attempt, independently of rolling
+activity. Attribution accepts generic kind/name/source identities from any deployer.
+See the [historical complete command example, lifecycle and testing guide](../../docs/archive/design/attempt-reports.md).
+The current PostgreSQL schema 15 is installed through explicit host administration.
+
+### PostgreSQL host effect receipts
+
+`Loom.Effects.open({:postgres, pool, namespace}, limit)` enables PostgreSQL receipts
+and cancellation fences. Its `complete/3` callback takes a transaction context:
+use `Loom.Effects.query(tx, sql, params)` for host SQL so business writes and the
+receipt commit together. Callbacks do not retry automatically. Inspect the original
+operation after `{:error, :durability_unknown}`; do not assume the write rolled back.
+
+See the [callback migration example and disposable database test](../../docs/archive/pg4-effects.md).
+`Loom.Outbox.open({:postgres, pool,
+namespace}, options)` now persists sender claims and attempt bounds in PostgreSQL;
+see the [outbox callback contract and recovery tests](../../docs/archive/pg4-outbox.md).
+`Loom.Effects.open_receiver/2` and `receiver_identity/1` now pin a durable receiver
+ledger identity ([schema-8 upgrade and tests](../../docs/archive/pg4-receiver-identity.md)).
+The example hosts and selected preview use PostgreSQL.
+
+### Retained attempt history
+
+`Loom.attempts(instance, context, workflow_id, limit: 40)` discovers retained
+attempts beyond `Loom.get/3`'s latest-five tail. Follow `next_cursor` or
+`previous_cursor` with the same page size. Rows contain step identity, kind,
+status and a minimal attempt/timing projection; unattempted steps have
+`attempt: :null`. Read payloads and logs separately with `Loom.attempt/5`.
+Gate rows include `approval_wait` with the latest recorded wait's endpoints,
+revisions, exit status and duration. Open or reversed intervals have null duration.
+`omitted_occurrences` and `earlier_history_unknown` distinguish repeated waits and
+legacy coverage. These boundaries survive event pruning.
+`step_timings` contains one entry per distinct step represented on the page,
+including current step status and its full `retained_attempt_count`. Dependent
+steps have `dependency_wait`; gates have `approval_wait`, using the same fields.
+These latest step-level intervals are independent of attempts and do not change
+row counts or cursor membership. They are available on any page containing that
+step. Dependency duration includes readiness processing delay; it is not a
+per-attempt or per-predecessor measurement. Root steps have no dependency wait.
+
+Pass `include_waits: true` to page retained dependency and approval occurrences
+alongside attempts. Wait rows have `attempt: :null` and a `wait` map with stable
+`wait_id`, kind, occurrence, boundaries, outcome and nullable `attempt_id`.
+The latter is an explicit admission link, never a timestamp inference.
+Rows follow definition order then recorded start time; unknown starts sort first.
+Each wait consumes one page row, replacing otherwise empty step placeholders.
+`step_timings.wait_coverage` reports retained, total and omitted occurrences by kind.
+Retention is capped at 64 occurrences per step/kind and 256 archived occurrences
+across the workflow, plus each current wait. Earlier overwritten/expired data is
+explicitly unavailable. Timeline cursors bind this mode and wait membership;
+new occurrences or eviction require refreshing. Default attempt-only reads remain
+compatible, including their latest-wait fields.
+
+The query rechecks scope and current read authority on every page. Retry insertion
+or retention changes return `:stale_cursor`; restart with an empty cursor.
+`:query_limit_exceeded` means the bounded scan could not establish a complete
+retained set. See the [historical paging and clock contract](../../docs/archive/design/dashboard-timing-contract.md#retained-attempt-paging-contract).
+
+Submit an independent child workflow with
+`Loom.submit_child(instance, context, submission, %{workflow_id: parent_id,
+step_id: step_id, attempt_id: attempt_id})`; optionally include `span_id`. The
+parent must be a running attempt in the same scope and instance. Creation and the
+immutable relationship commit together. `Loom.child_runs/6` pages up to 64 retained
+children per attempt; `Loom.get/3` includes the authorized `parent_run` backlink.
+Parent cancellation, retry and costs do not propagate. See
+[historical child-run semantics](../../docs/archive/design/child-runs.md).
+
+## Conversation and request sessions
+
+Hosts can attach trusted, immutable correlation when submitting a workflow:
+
+```elixir
+command =
+  Loom.Workflow.submission(definition, command_id, host_run_id, input)
+  |> Map.put(:session, %{namespace: "support.conversation", id: conversation.id})
+
+{:ok, run} = Loom.submit(instance, context, command)
+{:ok, catalog} = Loom.sessions(instance, context, limit: 20)
+{:ok, members} = Loom.sessions(instance, context, session: command.session, limit: 20)
+```
+
+Derive `conversation.id` from an authenticated host record. In addition to `:submit`,
+your policy must authorize `:correlate_session` against the full command, on every
+submission/replay. Membership is immutable and scoped to the instance plus
+application/tenant/resource. It does not grant reads or actions and is not inherited
+by children or schedules.
+
+Queries require `:list` and current `:read` on each member before counts/pagination.
+Default/max discovery scan is 10,000 scoped workflows; pages contain 1–100 entries.
+Use `next_cursor` only while `has_more`; `:stale_cursor` requires an empty-cursor
+refresh. Unknown/inaccessible sessions return `:not_found`. No amounts or durations
+are summed. See the [historical complete contract](../../docs/archive/design/dashboard-sessions.md).
+
+
+### Service resource catalogs
+
+`Loom.resources(instance, context)` reads an optional host `service_resources`
+provider. `Loom.ServiceResources` documents its bounded, scoped callback schema.
+It covers trusted application/environment identity, registered workflow versions
+and sandbox mappings to exact readable attempts. `Loom.Workflow.digest(definition)`
+returns the content digest used to verify registry-to-run links. Run snapshots now
+include `definition_digest`; compact list summaries remain unchanged.
+
+Collection permission is `:observe_resources`; row permissions are
+`:observe_service`, `:observe_workflow_definition`, and `:observe_sandbox`. Run and
+attempt reads still enforce native scope and current `:read` authority. Provider
+failures, invalid reports, stale timestamps and unconfigured catalogs are explicit.
+This is a read-only observation API, with no resource creation or cleanup commands.
+See the [historical full contract](../../docs/archive/design/dashboard-service-resources.md).
+
+
+## Cross-run discovery
+
+`Loom.event_feed(instance, context, search: "run-id", type: "workflow_completed")`
+returns authorized retained event metadata in newest-first order. `Loom.scheduled_runs/3`
+returns delayed-retry projections in due-time order. Both return `entries`, `total`,
+`as_of_unix_ms`, `has_more` and `next_cursor`; filters and authority bind the cursor.
+Changed evidence returns `:stale_cursor`. `:scan_limit` and `:event_scan_limit` default
+to 10,000 and return `:query_limit_exceeded` instead of partial totals.
+
+See [execution primitives](../../docs/execution-primitives.md) for loop/wait/child builders,
+usage capture, leases, dynamic worker observations and optional tracing.
+
+Current operation guides: [runtime admission](../../docs/runtime-admission.md),
+[storage lifecycle](../../docs/storage-lifecycle.md),
+[service operations](../../docs/service-operations.md) and
+[coordinator HA](../../docs/high-availability.md). The current runtime requires
+PostgreSQL schema **15**; migrations are explicit administration.

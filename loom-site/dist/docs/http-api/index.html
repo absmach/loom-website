@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>HTTP API — Loom</title><meta name="description" content="HTTP application and administration API v1 This reference covers application, administration, worker, lifecycle and authoring APIs. Setup is in the package guide ; the OpenAPI 3.1 "><meta property="og:title" content="HTTP API — Loom"><meta property="og:description" content="HTTP application and administration API v1 This reference covers application, administration, worker, lifecycle and authoring APIs. Setup is in the package guide ; the OpenAPI 3.1 "><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/">APIs & MCP</a><a href="/docs/authoring/">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/">Configuration</a><a href="/docs/operations/">Operations & recovery</a><a href="/docs/service-operations/">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/" aria-current="page">HTTP API</a><a href="/docs/server/">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>HTTP API</div><article class="prose"><h1 id="http-application-and-administration-api-v1">HTTP application and administration API v1</h1>
+<p>This reference covers application, administration, worker, lifecycle and authoring
+APIs. Setup is in the <a href="/docs/server/">package guide</a>; the
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/packages/loom_server/priv/openapi.json">OpenAPI 3.1 document</a> is the complete route and request-schema
+catalogue. No endpoint bypasses native authorization. Two client subscription
+consumers build on existing read routes. Check the machine catalogue with
+<code>python3 scripts/generate_service_openapi.py --check</code>.
+Response projections are deliberately extensible objects; the contracts below and
+the public SDK describe their native evidence/coverage fields. The specification
+does not promise that generated clients can infer every projection's concrete type.</p>
+<h2 id="wire-and-compatibility-conventions">Wire and compatibility conventions</h2>
+<ul>
+<li><code>/v1</code> selects the wire contract. JSON replies use string keys and native result
+  projections, including <code>schema_version: 1</code> where supplied by the engine. Native
+  <code>:null</code> values become JSON <code>null</code>, not the string <code>"null"</code>.</li>
+<li>Authentication resolves one trusted application/tenant/resource scope per
+  credential. All reads recheck the corresponding native action; list membership
+  and cursor possession confer no access. Query fields cannot select trusted scope.</li>
+<li>Sensitive administration/reporting routes additionally require explicit service
+  roles supplied by the credential resolver. Worker-only credentials use the separate
+  worker routes described below and cannot call application routes.
+  Production hosts must provide action-specific policies, not an allow-all policy.</li>
+<li>GET options are URL-encoded parameters. <code>session</code>, <code>types</code> and <code>metrics</code> contain one JSON
+  value each; the client encodes maps/lists automatically. Booleans are exactly <code>true</code>/<code>false</code>,
+  integers are unsigned decimal JSON-safe values, and enum names use the spellings
+  below. Unknown/duplicate names, malformed percent encoding and array-style names
+  are rejected. The query decoder accepts at most 8192 bytes; the HTTP server may
+  impose a smaller total request-target limit before routing.</li>
+<li>POST schemas reject unknown/missing fields, including declared nested objects;
+  POST URLs accept no query parameters. Client commands use stable
+  IDs and exact reviewed revisions/evidence. Neither the server nor client replaces
+  stale revisions or creates fresh command identities after a transport failure.</li>
+<li>Clients must tolerate additional response fields, but treat unknown error codes
+  as errors. Incompatible field/identity changes require a new API major version.
+  New optional request fields must be explicitly supported by the target server;
+  check <code>GET /v1/capabilities</code> before depending on additions. Older servers can
+  return 404; callers must explicitly choose a compatible fallback or fail.</li>
+<li>Queries are observations of current authorized state, not immutable snapshots.
+  Preserve freshness, unknown/omitted coverage and cursor-expiry fields. Do not infer
+  execution success, zero usage or stopped workers from missing evidence.</li>
+</ul>
+<h2 id="implemented-reads">Implemented reads</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Client method</th>
+<th>GET route</th>
+<th>Native SDK call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list(client, options)</code></td>
+<td><code>/v1/runs</code></td>
+<td><code>Loom.list/3</code></td>
+</tr>
+<tr>
+<td><code>get(client, run)</code></td>
+<td><code>/v1/runs/:run</code></td>
+<td><code>Loom.get/3</code></td>
+</tr>
+<tr>
+<td><code>events(client, run, options)</code></td>
+<td><code>/v1/runs/:run/events</code></td>
+<td><code>Loom.events/4</code></td>
+</tr>
+<tr>
+<td><code>attempts(client, run, options)</code></td>
+<td><code>/v1/runs/:run/attempts</code></td>
+<td><code>Loom.attempts/4</code></td>
+</tr>
+<tr>
+<td><code>attempt(client, run, step, attempt)</code></td>
+<td><code>/v1/runs/:run/steps/:step/attempts/:attempt</code></td>
+<td><code>Loom.attempt/5</code></td>
+</tr>
+<tr>
+<td><code>activity(client, run, step, attempt, options)</code></td>
+<td><code>/v1/runs/:run/steps/:step/attempts/:attempt/activity</code></td>
+<td><code>Loom.activity/6</code></td>
+</tr>
+<tr>
+<td><code>spans(client, run, step, attempt, options)</code></td>
+<td><code>/v1/runs/:run/steps/:step/attempts/:attempt/spans</code></td>
+<td><code>Loom.spans/6</code></td>
+</tr>
+<tr>
+<td><code>child_runs(client, run, step, attempt, options)</code></td>
+<td><code>/v1/runs/:run/steps/:step/attempts/:attempt/child-runs</code></td>
+<td><code>Loom.child_runs/6</code></td>
+</tr>
+<tr>
+<td><code>sessions(client, options)</code></td>
+<td><code>/v1/sessions</code></td>
+<td><code>Loom.sessions/3</code></td>
+</tr>
+<tr>
+<td><code>aggregate(client, options)</code></td>
+<td><code>/v1/run-aggregates</code></td>
+<td><code>Loom.aggregate/3</code></td>
+</tr>
+<tr>
+<td><code>history(client, options)</code></td>
+<td><code>/v1/run-history</code></td>
+<td><code>Loom.history/3</code></td>
+</tr>
+<tr>
+<td><code>attention(client, options)</code></td>
+<td><code>/v1/attention</code></td>
+<td><code>Loom.attention/3</code></td>
+</tr>
+<tr>
+<td><code>event_feed(client, options)</code></td>
+<td><code>/v1/events</code></td>
+<td><code>Loom.event_feed/3</code></td>
+</tr>
+<tr>
+<td><code>scheduled_runs(client, options)</code></td>
+<td><code>/v1/scheduled-runs</code></td>
+<td><code>Loom.scheduled_runs/3</code></td>
+</tr>
+<tr>
+<td><code>bulk_result(client, command)</code></td>
+<td><code>/v1/bulk-commands/:command</code></td>
+<td><code>Loom.bulk_result/3</code></td>
+</tr>
+<tr>
+<td><code>schedule(client, id)</code></td>
+<td><code>/v1/schedules/:id</code></td>
+<td><code>Loom.schedule/3</code></td>
+</tr>
+<tr>
+<td><code>schedules(client, options)</code></td>
+<td><code>/v1/schedules</code></td>
+<td><code>Loom.schedules/3</code></td>
+</tr>
+<tr>
+<td><code>schedule_history(client, id, options)</code></td>
+<td><code>/v1/schedules/:id/history</code></td>
+<td><code>Loom.schedule_history/4</code></td>
+</tr>
+<tr>
+<td><code>schedule_result(client, command)</code></td>
+<td><code>/v1/schedule-commands/:command</code></td>
+<td><code>Loom.schedule_result/3</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>get</code> and <code>attempt</code> accept no query parameters. Attempt identity includes the run,
+step and attempt; a real attempt presented under the wrong run/step returns 404.
+Reads never dispatch work or alter workflow outcomes. Child reads expose existing
+declared relationships; child submission is described below. Child joins and remote
+worker execution remain separate work.</p>
+<h3 id="run-listing">Run listing</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Type/bound</th>
+<th>Default or behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>limit</code></td>
+<td>Integer 1–100</td>
+<td>50</td>
+</tr>
+<tr>
+<td><code>after_id</code></td>
+<td>Text, at most 256 bytes</td>
+<td>Empty; ascending workflow-ID order</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td><code>workflow_id</code> or <code>created_desc</code></td>
+<td><code>workflow_id</code></td>
+</tr>
+<tr>
+<td><code>cursor</code></td>
+<td>Text, at most 1024 bytes</td>
+<td>Empty; opaque cursor for <code>created_desc</code></td>
+</tr>
+<tr>
+<td><code>search</code></td>
+<td>Text, at most 256 bytes</td>
+<td>Native search filter</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>running</code>, <code>waiting_for_approval</code>, <code>cancelling</code>, <code>completed</code>, <code>failed</code>, <code>rejected</code>, <code>cancelled</code>, <code>suspended</code></td>
+<td>All readable statuses</td>
+</tr>
+<tr>
+<td><code>created_from_unix_ms</code>, <code>created_before_unix_ms</code></td>
+<td>Integer 0–9007199254740991</td>
+<td>Supply both; half-open range, start before end</td>
+</tr>
+<tr>
+<td><code>scan_limit</code></td>
+<td>Integer 1–200000</td>
+<td>10000; bounds candidates before filtering</td>
+</tr>
+<tr>
+<td><code>include_execution</code></td>
+<td>Boolean</td>
+<td>false</td>
+</tr>
+<tr>
+<td><code>execution_scan_limit</code></td>
+<td>Integer 1–200000</td>
+<td>10000</td>
+</tr>
+<tr>
+<td><code>include_usage</code></td>
+<td>Boolean</td>
+<td>false</td>
+</tr>
+<tr>
+<td><code>attempt_scan_limit</code></td>
+<td>Integer 1–200000</td>
+<td>10000</td>
+</tr>
+<tr>
+<td><code>include_contributors</code></td>
+<td>Boolean</td>
+<td>false; contributor pages accompany usage</td>
+</tr>
+<tr>
+<td><code>contributor_limit</code></td>
+<td>Integer 1–100</td>
+<td>25</td>
+</tr>
+<tr>
+<td><code>contributor_cursor</code></td>
+<td>Text, at most 1024 bytes</td>
+<td>Empty</td>
+</tr>
+</tbody>
+</table></div>
+<p>Replies include <code>workflows</code>, <code>next_cursor</code>, <code>has_more</code> and <code>aggregate</code>. For ID order,
+pass <code>next_cursor</code> back as <code>after_id</code>. For newest-first order, pass it as <code>cursor</code>
+with the original filters. Stop when <code>has_more</code> is false. Reusing a newest-first
+cursor with different scope or filters returns <code>invalid_cursor</code> (422).</p>
+<p>Both collection <code>list</code> and per-run <code>read</code> permission apply. Hidden runs are absent
+from summaries and aggregates. Optional execution/usage projections preserve their
+own availability/freshness/coverage statuses; unknown usage remains unknown. Shared
+capacity observations additionally require their existing administrative permission.
+A query limit error is not a successful partial total. See the
+<a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/packages/loom_elixir/lib/loom.ex">SDK contract</a> for contributor snapshot semantics.</p>
+<h3 id="discovery-and-summaries">Discovery and summaries</h3>
+<p>All six discovery routes require current <code>list</code> and per-run <code>read</code> authority.
+Opaque cursors belong to their original route, scope, caller and filter set.
+Never interpret a scan-limit failure as a successful partial count.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Options and bounds</th>
+<th>Projection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sessions</code></td>
+<td><code>session</code> optional JSON object with <code>namespace</code> and <code>id</code> (nonempty text, each ≤256 bytes); <code>cursor</code> ≤1024 bytes; <code>limit</code> 1–100, default 20; <code>scan_limit</code> 1–10000</td>
+<td><code>sessions</code> or, for a specified session, <code>workflows</code>; readable totals and freshness</td>
+</tr>
+<tr>
+<td><code>aggregate</code></td>
+<td>Required <code>created_from_unix_ms</code> and <code>created_before_unix_ms</code>; all list options except <code>after_id</code>, <code>limit</code>, <code>order</code>, <code>cursor</code></td>
+<td>Counts and requested usage/execution projections over the complete readable cohort</td>
+</tr>
+<tr>
+<td><code>history</code></td>
+<td>Required <code>from_unix_ms</code>, <code>before_unix_ms</code>, <code>bucket_ms</code>; optional <code>search</code>, <code>status</code>, <code>scan_limit</code> as for list</td>
+<td>Terminal runs bucketed by finish time; at most 120 half-open buckets, explicit unknown timing coverage</td>
+</tr>
+<tr>
+<td><code>attention</code></td>
+<td><code>kind</code>: <code>all</code>, <code>approval_needed</code>, <code>outcome_unknown</code>, <code>recovery_required</code>, <code>cleanup_unconfirmed</code>, <code>capacity_blocked</code>, <code>budget_blocked</code>; <code>cursor</code> ≤1024 bytes; <code>limit</code> 1–100, default 20; <code>scan_limit</code>, <code>attempt_scan_limit</code> 1–10000</td>
+<td>Readable issues and counts; classification confers no command authority</td>
+</tr>
+<tr>
+<td><code>event_feed</code>, <code>scheduled_runs</code></td>
+<td><code>cursor</code> ≤1024 bytes; <code>limit</code> 1–100, default 20; <code>search</code>, <code>type</code> ≤256 bytes; <code>scan_limit</code>, <code>event_scan_limit</code> 1–10000</td>
+<td><code>entries</code>, counts and cursor metadata from retained evidence</td>
+</tr>
+</tbody>
+</table></div>
+<p>Session membership is declared by the product, not inferred. <code>submit</code> accepts an
+optional <code>session: {"namespace":"chat","id":"conversation"}</code> and separately checks
+<code>correlate_session</code> authority. Session identity contributes to submission replay
+identity. A session with no readable members returns 404. Its cursor binds retained
+revisions; changed evidence or visibility can return <code>stale_cursor</code> (409).</p>
+<p><code>scheduled_runs</code> observes delayed run work such as scheduled retries; recurring
+templates are queried through <code>schedules</code>. <code>event_feed</code> queries across readable runs;
+per-run <code>events</code> additionally accepts <code>types</code>, a JSON array of 1–16 nonempty type
+names, each at most 256 bytes. Event filtering preserves durable sequence cursors
+for both JSON and bounded SSE replay. Keep filters fixed when continuing a feed.</p>
+<h3 id="attempts-and-execution-evidence">Attempts and execution evidence</h3>
+<p>Attempt history accepts <code>limit</code> (1–100, default 40), <code>cursor</code> (up to 1024 bytes),
+<code>include_waits</code> (boolean, default false) and <code>attempt_scan_limit</code> (1–10000,
+default 10000). Replies contain <code>rows</code>, <code>total_rows</code>, <code>total_attempts</code>, timing
+coverage and opaque <code>next_cursor</code>/<code>previous_cursor</code>; a terminal cursor is null.
+Keep page size and wait mode fixed when replaying cursors. Changed membership
+returns <code>stale_cursor</code> (409); an invalid or differently bound cursor returns 422.</p>
+<p><code>attempt</code> returns bounded input/output/log evidence and existing measurement,
+attribution and accounting projections. It does not expose private receipt bodies
+or invent provider usage. Host capture/redaction remains authoritative.</p>
+<p><code>activity</code>, <code>spans</code> and <code>child_runs</code> accept <code>after_sequence</code> (default 0) and <code>limit</code>
+(1–64, default 64). Use each page's <code>next_cursor</code> only for the same run/step/attempt
+and evidence kind. Responses preserve their native coverage/retention/ahead-cursor
+flags; an empty page is not proof that no activity occurred.</p>
+<p>Activity entries are retained redacted records. Spans are explicit model/tool
+observations, not billing receipts. Child runs recheck each child's read authority;
+an inaccessible child retains only its ordinal and <code>availability: "unavailable"</code>,
+withholding its identity and content.</p>
+<h2 id="recovery-commands">Recovery commands</h2>
+<p>The following methods take <code>(client, run_id, command)</code> and use POST. Bodies contain
+<code>command_id</code> and the exact reviewed <code>expected_revision</code>; the run identity comes
+only from the path. Do not include native <code>schema_version</code>, <code>workflow_id</code> or context.
+Identifiers are nonempty strings of at most 256 bytes. Revisions are nonnegative
+JSON-safe integers. Each route checks its corresponding native action, also on replay.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Method / route suffix under <code>/v1/runs/:run</code></th>
+<th>Additional required fields</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>retry</code> / <code>/retry</code></td>
+<td><code>step_id</code>, <code>attempt_id</code></td>
+<td>Explicit retry using verified retry-safety evidence</td>
+</tr>
+<tr>
+<td><code>reconcile</code> / <code>/reconcile</code></td>
+<td><code>step_id</code>, <code>attempt_id</code></td>
+<td>Request authoritative inspection; does not resume execution</td>
+</tr>
+<tr>
+<td><code>cancel_effect</code> / <code>/cancel-effect</code></td>
+<td><code>step_id</code>, <code>attempt_id</code></td>
+<td>Ask the operation adapter to stop an external effect; acceptance is not cleanup proof</td>
+</tr>
+<tr>
+<td><code>resume</code> / <code>/resume</code></td>
+<td>None</td>
+<td>Explicitly continue a run after its recovery preconditions are satisfied</td>
+</tr>
+<tr>
+<td><code>schedule_retry</code> / <code>/schedule-retry</code></td>
+<td><code>step_id</code>, <code>attempt_id</code>, <code>not_before_unix_ms</code></td>
+<td>Record one delayed retry intent; absolute positive JSON-safe UTC milliseconds</td>
+</tr>
+<tr>
+<td><code>cancel_retry</code> / <code>/cancel-retry</code></td>
+<td><code>schedule_command_id</code></td>
+<td>Cancel the referenced delayed retry intent</td>
+</tr>
+</tbody>
+</table></div>
+<p>Inspect <code>get</code> and its <code>continuation</code> projection to discover eligibility and the
+current revision. Commands preserve the original run deadline, limits and effect
+safety. Neither a fresh command ID nor a later revision bypasses retry eligibility.
+Identical replay returns the recorded receipt; it does not rearm a cancelled delay
+or repeat an already accepted inspection/cancellation. Inspect subsequent state to
+learn asynchronous outcomes. Initial submit/cancel/gate body examples remain in the
+<a href="/docs/server/">package guide</a>.</p>
+<h2 id="bulk-controls">Bulk controls</h2>
+<p><code>bulk_cancel(client, command)</code> and <code>bulk_retry(client, command)</code> POST to
+<code>/v1/bulk/cancel</code> and <code>/v1/bulk/retry</code>. Both require <code>command_id</code>, <code>reason</code> (text,
+at most 4096 bytes) and <code>targets</code> (1–20 distinct explicit targets):</p>
+<pre><code class="language-json">{&quot;command_id&quot;:&quot;cancel-batch-1&quot;,&quot;reason&quot;:&quot;Reviewed cancellation&quot;,&quot;targets&quot;:[
+  {&quot;workflow_id&quot;:&quot;wf-...&quot;,&quot;expected_revision&quot;:12}
+]}
+</code></pre>
+<p>Retry targets additionally require <code>step_id</code> and <code>attempt_id</code>. Unknown fields in
+targets are rejected. The engine checks <code>bulk_cancel</code>/<code>bulk_retry</code>, then each item's
+normal command authority and reviewed revision. A batch is not an atomic transaction:
+<code>results</code> and <code>counts</code> distinguish <code>accepted</code>, <code>rejected</code>, <code>pending</code> and <code>withheld</code>.
+Current per-run read authority determines which outcomes are visible. A target's
+submitted identity may remain in a withheld row; its outcome is hidden.</p>
+<p>Target order does not change identity. Changing the target set, reason, operation or
+reviewed evidence under an existing command ID conflicts. Receipts bind the original
+actor and exact scope. <code>bulk_result</code> requires <code>read_bulk</code>; another actor receives 404.
+Receipt reads are passive. Explicitly resubmit the identical command to advance
+pending items; neither reading a receipt nor restarting the service drives a batch.</p>
+<h2 id="recurring-schedules">Recurring schedules</h2>
+<p>Schedules are immutable workflow/input templates referencing trusted registration.
+Their execution uses the bounded native scheduler with fixed UTC intervals or
+IANA-timezone cron expressions. Registered operations may execute locally or through
+remote workers. The immutable overlap policy controls concurrent occurrences; see
+<a href="/docs/scheduling/">Scheduling</a> for DST and retained timezone rules.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>POST route</th>
+<th>Required body</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create_schedule(client, command)</code></td>
+<td><code>/v1/schedules</code></td>
+<td><code>command_id</code>, <code>schedule_id</code>, <code>workflow</code>, <code>version</code>, <code>input</code>, <code>reason</code>, <code>start_at_unix_ms</code>, <code>timezone</code>, <code>misfire</code>, <code>misfire_grace_ms</code>, <code>enabled</code>, exactly one of <code>interval_ms</code> / <code>cron</code></td>
+</tr>
+<tr>
+<td><code>set_schedule(client, id, command)</code></td>
+<td><code>/v1/schedules/:id/set</code></td>
+<td><code>command_id</code>, <code>expected_revision</code>, <code>enabled</code>, <code>reason</code></td>
+</tr>
+<tr>
+<td><code>trigger_schedule(client, id, command)</code></td>
+<td><code>/v1/schedules/:id/trigger</code></td>
+<td><code>command_id</code>, <code>expected_revision</code>, <code>reason</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>workflow</code>/<code>version</code> must be allowlisted for the principal and registered by the host;
+the API accepts no executable definition. <code>input</code> is bounded JSON, preserving nulls.
+<code>timezone</code> must be <code>"UTC"</code> for intervals, or a bundled IANA name for cron;
+<code>enabled</code> is a boolean; <code>misfire</code> is <code>"skip"</code> or <code>"coalesce"</code>. <code>interval_ms</code> is
+1000–31536000000; <code>cron</code> is a numeric five-field expression (≤256 bytes). <code>start_at_unix_ms</code> is a positive JSON-safe integer;
+<code>misfire_grace_ms</code> is 0–31535999999, subject to native schedule validation. <code>reason</code>
+is text ≤4096 bytes. The current engine bounds stored templates at 128 per instance.</p>
+<p>Creation and changes require <code>manage_schedules</code>; manual triggers require
+<code>trigger_schedule</code>. Automatic occurrences check current <code>run_schedule</code> and submission
+authority through the host's native policy using retained creator context. The policy
+must resolve retained <code>authority_ref</code> against current grants; HTTP authentication is
+not rerun by the scheduler. Creation's workflow allowlist check alone cannot enforce
+later revocation. Hosts must retain immutable registered operations/versions required
+by stored templates.</p>
+<p><code>set_schedule</code> changes enabled state with an exact revision; it does not replace the
+template or cancel already submitted workflows. A manual trigger can fire a paused
+template without enabling its timer. Occurrences have stable submission identities
+and separate history statuses such as <code>accepted</code>, <code>blocked</code>, <code>skipped</code> or <code>pending</code>.
+An accepted schedule command is not proof of a completed workflow. Read occurrence
+history and then the referenced run.</p>
+<p>Schedule reads require <code>read_schedule</code>; listing additionally requires <code>list_schedules</code>.
+<code>schedule</code> accepts no query parameters.
+<code>schedules</code> accepts <code>after_id</code> (≤256 bytes, default empty) and <code>limit</code> (1–100,
+default 50), returning <code>schedules</code>, <code>next_cursor</code> and <code>has_more</code>. Pass <code>next_cursor</code>
+back as <code>after_id</code>. <code>schedule_history</code> accepts <code>after_sequence</code> (default 0) and
+<code>limit</code> (1–100, default 50), returning <code>occurrences</code> and sequence cursor metadata.
+<code>schedule_result</code> accepts no options and returns the original actor's command
+receipt under current read authority; a different actor or scope receives 404.
+Replay of create/set/trigger still requires the command's current permission.</p>
+<h2 id="service-roles-and-capability-discovery">Service roles and capability discovery</h2>
+<p>The trusted resolver may include <code>roles: [:application, :operator, :accounting,
+:reporter]</code>, selecting only the roles that credential actually holds. Omission
+defaults to <code>[:application]</code>; empty/unknown roles fail authentication. Roles are
+never accepted in a body, header override or query. Native per-action policy is
+still checked, including on exact replay and receipt reads.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Additional routes it permits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>application</code></td>
+<td>No extra sensitive routes; ordinary scoped routes rely on native policy</td>
+</tr>
+<tr>
+<td><code>operator</code></td>
+<td>Capacity, outstanding-capacity and instance telemetry</td>
+</tr>
+<tr>
+<td><code>accounting</code></td>
+<td>Instance budget settings and verified usage corrections</td>
+</tr>
+<tr>
+<td><code>reporter</code></td>
+<td>Host-reported attempt evidence</td>
+</tr>
+</tbody>
+</table></div>
+<p>Roles may be combined. An operator does not implicitly become an accountant or
+evidence reporter. Role checks gate these routes; the host must also enforce native
+permissions in optional projections and background work. For example, deny native
+<code>observe_capacity</code> to application callers if list/aggregate execution summaries must
+withhold shared ceilings. A role alone never verifies a provider receipt.</p>
+<p><code>capabilities(client)</code> calls <code>GET /v1/capabilities</code> without options. It returns
+<code>schema_version: 1</code>, <code>api_version: "1"</code>, sorted <code>methods</code>, <code>features</code>,
+<code>scope_mode: "credential"</code> and <code>authorization: "native_policy_required"</code>.
+The method list reflects supported APIs filtered by service role, not a grant of
+native authority or a promise that data/providers are available. Feature names are
+<code>session_correlation</code>, <code>event_type_filters</code>, <code>sse_pages</code>, <code>activity_sse_pages</code>.
+Scope delegation remains credential-based: the host issues/resolves a credential
+for each authorized exact scope. A request cannot choose another tenant/resource.</p>
+<h2 id="instance-administration">Instance administration</h2>
+<p>These settings are shared by <strong>all scopes in an instance</strong>, despite scoped command
+receipts. They do not create account quotas, named pools or remote worker capacity.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Client family</th>
+<th>GET/POST route</th>
+<th>POST fields</th>
+<th>Native read/write permission</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>capacity</code>, <code>set_capacity</code>, <code>capacity_result</code></td>
+<td><code>/v1/admin/capacity</code></td>
+<td><code>command_id</code>, <code>expected_revision</code>, <code>reason</code>, <code>max_workers</code> (0–1024)</td>
+<td><code>observe_capacity</code> / <code>manage_capacity</code></td>
+</tr>
+<tr>
+<td><code>outstanding_capacity</code>, <code>set_outstanding_capacity</code>, <code>outstanding_capacity_result</code></td>
+<td><code>/v1/admin/outstanding-capacity</code></td>
+<td>Same common fields, <code>max_outstanding</code> (0–1000000 or null)</td>
+<td><code>observe_capacity</code> / <code>manage_outstanding_capacity</code></td>
+</tr>
+<tr>
+<td><code>budget</code>, <code>set_budget</code>, <code>budget_result</code></td>
+<td><code>/v1/admin/budget</code></td>
+<td>Same common fields, <code>budget_microunits</code> (0–9007199254740991 or null)</td>
+<td><code>observe_budget</code> / <code>manage_budget</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Reads take only <code>client</code>; writes take <code>(client, command)</code>. Each receipt method takes
+<code>(client, command_id)</code> and GETs the family route plus <code>/commands/:command_id</code>.
+GETs accept no query fields. Reasons are nonblank text up to 4096 bytes. Settings
+and command receipts persist; a replay returns its original receipt without restoring
+an older limit. Different actors/scopes cannot read one another's receipts.</p>
+<p>Zero worker capacity pauses starts while active work drains. Outstanding capacity
+limits admissions; null is unlimited. A lower ceiling does not cancel admitted work.
+Budget is cumulative execution accounting: null disables new checks but preserves
+charges and liabilities. Raising a limit neither retries failed work nor resets
+spend. Product prices, entitlements and Stripe remain outside Loom.</p>
+<h2 id="reported-evidence-accounting-corrections-and-visibility">Reported evidence, accounting corrections and visibility</h2>
+<p><code>report_attempt(client, run, step, attempt, command)</code> POSTs to the attempt path plus
+<code>/reports</code>. It requires reporter role and native <code>report_attempt</code>. Body fields are
+<code>command_id</code>, <code>expected_revision</code> (the attempt report revision, initially 0),
+nonblank <code>reason</code> (≤512 bytes), and optional <code>measurements</code>/<code>attribution</code>. Omission
+retains the previous value; supplied fields replace absolute values.</p>
+<pre><code class="language-json">{&quot;command_id&quot;:&quot;final-report&quot;,&quot;expected_revision&quot;:0,&quot;reason&quot;:&quot;Final model counts&quot;,
+ &quot;measurements&quot;:{&quot;status&quot;:&quot;reported&quot;,&quot;counters&quot;:[
+   {&quot;name&quot;:&quot;input_tokens&quot;,&quot;unit&quot;:&quot;tokens&quot;,&quot;value&quot;:120}
+ ]},
+ &quot;attribution&quot;:{&quot;status&quot;:&quot;reported&quot;,&quot;identities&quot;:[
+   {&quot;kind&quot;:&quot;model&quot;,&quot;name&quot;:&quot;fixture-model&quot;,&quot;source&quot;:&quot;gateway&quot;}
+ ]}}
+</code></pre>
+<p>Measurement status is <code>reported</code>, <code>not_applicable</code> or <code>unknown</code>; <code>reported</code> requires
+1–16 counters and the other statuses require an empty array. Metric names must be
+unique. Names/units and identity kinds match <code>[a-z0-9._-]+</code>, length 1–64 bytes.
+Counters are nonnegative JSON-safe integers. Attribution uses the same status
+names and requires 1–8 distinct identities for <code>reported</code>, otherwise none; <code>name</code>
+must be nonblank and, like optional <code>source</code>, is ≤160 bytes. At least one of
+measurements/attribution must be supplied; the encoded native report is bounded
+at 8192 bytes. Nested wire
+objects omit <code>schema_version</code>; the server inserts it. Reports never settle charges
+or execution outcomes. Up to 32 report revisions are retained. Replay returns the
+same revision with <code>duplicate: true</code>; a changed command returns <code>command_conflict</code>.</p>
+<p><code>measurements(client, run, metrics, options)</code> GETs <code>/v1/runs/:run/measurements</code>.
+<code>metrics</code> is 1–16 <code>{name, unit}</code> objects, encoded as one JSON query value. Options:
+<code>attempt_scan_limit</code> (1–10000), <code>include_contributors</code> (boolean),
+<code>contributor_cursor</code> (≤1024 bytes), <code>contributor_limit</code> (1–100). Current native read
+permission applies. Missing/conflicting observations preserve unknown totals;
+contributor pages preserve snapshot-change semantics. Child usage is not summed.</p>
+<p><code>correct_usage(client, run, step, attempt, command)</code> POSTs to the attempt path plus
+<code>/usage-corrections</code>. Accounting role and native <code>correct_usage</code> are required. Body:
+<code>command_id</code>, <code>expected_revision</code> (reviewed workflow revision),
+<code>expected_usage_microunits</code>, replacement <code>usage_microunits</code> (both nonnegative
+JSON-safe integers), <code>receipt_ref</code> (nonempty ≤256 bytes), <code>reason</code> (≤512 bytes).
+The host must verify the correction receipt against the original effect and command.
+This corrects already verified usage; it does not infer usage from token reports.
+Attempt evidence retains the original charge and correction history while withholding
+private receipt references and correction reasons.</p>
+<p><code>executors</code>, <code>resources</code> and <code>telemetry</code> take only <code>client</code> and GET their names
+under <code>/v1/</code>. No query fields are accepted. Inventory/resource routes preserve native
+scope, per-row visibility, freshness, unavailable/not-configured statuses and bounds.
+They do not register workers or grant execution authority. Telemetry requires operator
+role plus <code>observe_telemetry</code>; it observes opt-in instance counters, resets at restart,
+and is not a durable billing ledger. Native <code>observe_executors</code>/<code>observe_executor</code>
+and <code>observe_resources</code>/per-resource checks remain authoritative.</p>
+<h2 id="child-submission">Child submission</h2>
+<p><code>submit_child(client, run, step, attempt, command)</code> POSTs to the parent attempt's
+<code>/child-runs</code> route. Use the normal submission body, optionally adding <code>span_id</code>
+for a retained parent span. Caller-supplied <code>parent_run</code>, scope and context fields
+are rejected. The parent must be an authorized active attempt in the same exact
+scope; link and child creation commit atomically. At most 64 children are retained
+per attempt. Exact replay recovers the original child even after the parent finishes.
+New submissions against a finished parent fail. Children are independent workflows:
+this adds no automatic join, cancellation propagation or shared budget aggregation.</p>
+<h2 id="acknowledged-sse-consumers">Acknowledged SSE consumers</h2>
+<p><code>subscribe(client, run, options)</code> and
+<code>subscribe_activity(client, run, step, attempt, options)</code> start linked temporary
+client processes. They use the existing event/activity read routes with
+<code>Accept: text/event-stream</code>. No server-side subscription record is created.
+Startup validates options; HTTP authentication/read failures arrive asynchronously.</p>
+<p>Event SSE pages retain per-event <code>id</code>, <code>event</code> and JSON <code>data</code>, then include one
+<code>event: loom_page</code> frame containing page metadata without <code>events</code>. Activity sends
+one <code>event: loom_activity_page</code> frame with the complete activity projection.
+Connections close after a page. Reserved metadata frames carry no event ID.
+The client requires complete metadata and ordered sequence IDs; truncated or malformed
+pages fail without advancing the acknowledged cursor. Page bodies are capped at 1 MiB
+while streaming successful responses; OTP handles non-success response buffering.</p>
+<p>Consumers send <code>{:loom_events, pid, events, cursor}</code> or
+<code>{:loom_activity, pid, page}</code>. Process/deduplicate and durably store the cursor,
+then call <code>Loom.Client.Subscription.ack(pid, cursor)</code> <strong>from the subscriber process</strong>.
+Only one page may be outstanding; there is no fetching while awaiting acknowledgement.
+Activity delivers the initial empty page as well, so capture metadata is observable.
+Use <code>Loom.Client.Subscription.stop(pid)</code> to cancel the consumer and in-flight read;
+subscriber death also stops it. Neither action cancels a workflow.</p>
+<p>Options: <code>subscriber</code> (default caller), <code>after_sequence</code> (default 0), <code>limit</code>
+(events 1–100/default 100; activity 1–64/default 64), <code>interval</code> (10–60000 ms/default
+250). Events also accept <code>types</code>. Transient GET failures (transport, 429, 502, 503,
+504) reconnect with capped exponential delay: <code>retry_min</code> (10–60000 ms/default 250),
+<code>retry_max</code> (at least minimum, at most 60000/default 30000), <code>max_retries</code> (0–16/default
+8). Each retry sends <code>{:loom_subscription_retry, pid, details}</code>. Successful pages
+reset the consecutive failure count. Commands are never automatically retried.</p>
+<p>Final errors send <code>{:loom_subscription_error, pid, error}</code> and stop normally.
+Expired/ahead event cursors retain HTTP error bounds. Activity gaps/ahead cursors
+stop with <code>reason: :cursor_recovery_required</code> and the observed page. Read a fresh
+snapshot or retained bounds and deliberately start a new consumer; no automatic
+gap skipping occurs. Only processed cursors belong in durable application storage;
+the consumer's cursor is volatile. Reconnects can redeliver data, and previously
+delivered data cannot be retracted after permission revocation.</p>
+<h2 id="errors">Errors</h2>
+<p>Errors are <code>{"schema_version":1,"error":{"code":"..."}}</code>. Validation errors may
+add a bounded <code>path</code> array and scalar <code>reason</code>. Event cursor errors can include
+<code>oldest_cursor</code> and <code>latest_cursor</code>. Arbitrary native diagnostics, exception terms,
+policy details and unknown submitted field names are not reflected in responses.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>HTTP status</th>
+<th>Meaning/examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>401</td>
+<td>Missing/invalid credential; <code>WWW-Authenticate: Bearer</code></td>
+</tr>
+<tr>
+<td>403</td>
+<td>Authenticated caller lacks the required native action</td>
+</tr>
+<tr>
+<td>404</td>
+<td>Run/attempt not found in the trusted scope; wrong run/step binding</td>
+</tr>
+<tr>
+<td>409</td>
+<td><code>idempotency_conflict</code>, <code>command_conflict</code>, <code>stale_revision</code>, <code>stale_cursor</code>, <code>cursor_expired</code>, <code>cursor_ahead</code></td>
+</tr>
+<tr>
+<td>413 / 415</td>
+<td>Oversized POST body / unsupported POST media type</td>
+</tr>
+<tr>
+<td>422</td>
+<td><code>invalid_request</code>, <code>invalid_input</code>, <code>invalid_cursor</code>, <code>query_limit_exceeded</code>, other rejected native requests</td>
+</tr>
+<tr>
+<td>503</td>
+<td>Instance unavailable or restarting</td>
+</tr>
+</tbody>
+</table></div>
+<p>For cursor recovery, read the current snapshot and deliberately restart the
+applicable query. Do not silently skip retained-history gaps. An HTTP timeout on a
+command leaves its outcome unknown; replay the identical command and scope.</p>
+<h2 id="remote-worker-protocol">Remote worker protocol</h2>
+<p>Worker credentials have exactly <code>roles: [:worker]</code>; combining that role with
+application/operator roles is rejected. They can access capabilities and the seven
+worker routes only. Application/operator credentials cannot call worker routes.
+Native <code>worker_discover</code>, <code>worker_pending</code>, <code>worker_claim</code>, <code>worker_start</code>, <code>worker_heartbeat</code>,
+<code>worker_complete</code> and <code>worker_status</code> actions remain mandatory, including replay.
+Claim/start/renew also require the original submitting context's current execute,
+retry and repair grants.</p>
+<p>All routes below use <code>POST /v1/worker/&lt;action&gt;</code>. Unlike workflow administration,
+these requests bind the original attempt and claim rather than a changing workflow
+revision. Worker identity comes from the authenticated actor, never a body field.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Required JSON fields</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discover</code></td>
+<td><code>operations</code>: 1–32 <code>{operation, version}</code> objects; optional <code>after_id</code>, <code>limit</code> (1–64)</td>
+<td>Scoped live candidates across workflows, <code>after_id</code> and <code>scan_complete</code></td>
+</tr>
+<tr>
+<td><code>pending</code></td>
+<td><code>workflow_id</code></td>
+<td>Unclaimed live attempts for this known workflow</td>
+</tr>
+<tr>
+<td><code>claim</code></td>
+<td><code>workflow_id</code>, <code>attempt_id</code>, <code>claim_id</code></td>
+<td>Frozen envelope and lease deadline; exact replay returns original receipt</td>
+</tr>
+<tr>
+<td><code>start</code></td>
+<td>Same identity</td>
+<td>Permission to start until returned lease deadline; replay does not extend it</td>
+</tr>
+<tr>
+<td><code>heartbeat</code></td>
+<td>Same identity, positive <code>sequence</code></td>
+<td>Lease deadline, <code>server_time_unix_ms</code> and <code>cancel_requested</code>; duplicate sequence returns original reply</td>
+</tr>
+<tr>
+<td><code>complete</code></td>
+<td>Same identity, <code>outcome</code>, <code>output</code>, <code>receipt_ref</code>; optional <code>usage_microunits</code></td>
+<td>Durable evidence receipt; <code>requires_reconciliation</code> is true if already interrupted</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Same identity</td>
+<td>Current mailbox state, lease deadline, cancellation flag and completion presence</td>
+</tr>
+</tbody>
+</table></div>
+<p>Outcomes are <code>completed</code>, <code>failed</code>, <code>cancelled</code>, <code>uncertain</code>. The service constructs
+the result's correlation fields from its frozen intent; clients cannot override
+operation identity, generation, digest, scope or deadline. Receipt assertions still
+need the application's completion/reconciliation policy before settling an effect
+or accounting. The usual 128 KiB request limit and native output limit both apply.
+JSON nulls are preserved. Unknown fields and invalid enums are rejected without
+creating atoms. <code>claim_conflict</code>, <code>lease_expired</code>, <code>stale_sequence</code> and conflicting
+completion replay return 409. Completing before start returns 422.</p>
+<p>Leases last at most 30 seconds and never extend the original operation deadline.
+A lost response means replay the exact claim, start, heartbeat sequence or completion;
+never create another effect. Check the returned deadline even on replay. A completion
+receipt says the evidence was recorded, not that a graph advanced. A later restart,
+cancellation or lease expiry can require reconciliation despite an earlier live
+receipt. New heartbeat sequences report current cancellation; old sequence replay is
+an immutable receipt and must not be treated as a fresh cancellation observation.</p>
+<p>There is no automatic reassignment. Expiry suspends the attempt. Restart defaults
+to explicit recovery. Late completion remains available to <code>reconcile</code>, then
+<code>resume</code> when eligible. <code>cancel_effect</code> records cancellation intent; only a verified
+worker result establishes cleanup. Live completion advances dependencies.</p>
+<h3 id="discoverable-workers-and-reattachment">Discoverable workers and reattachment</h3>
+<p>Discovery scans at most <code>limit</code> candidate attempts, default 32, within the exact
+credential scope. Operation/version filters and native <code>worker_pending</code> checks may
+produce an empty page with more candidates remaining. Continue from <code>after_id</code>
+until <code>scan_complete</code>, then restart from the empty cursor to observe new work.
+Discovery is observational; claim/start/renewal independently check authority.
+Self-advertised operation filters grant no execution permission.</p>
+<p>Configure the instance with <code>remote: %{max_outstanding: 64, recovery: :reattach,
+cancel_grace_ms: 8000}</code> as needed. The remote ceiling is 1–1024 (default 64),
+independent of local execution slots. Held uncertain attempts count toward it;
+existing overall outstanding and budget limits still apply. Saturation follows
+normal admission denial/hold behavior, without a fairness guarantee.</p>
+<p>Recovery defaults to <code>:explicit</code>. Opt-in <code>:reattach</code> must be recorded at workflow
+submission and still enabled at restart. Only compatible remote-only workflows
+(with optional gates), current native <code>reattach</code> authority, an unexpired workflow,
+and valid live attempts or timely recorded results qualify. Reattachment restores
+watchers for the same attempt identities and reservations. Ineligible workflows
+retain conservative suspension and explicit recovery.</p>
+<p>Cancellation grace is 0–30000 milliseconds, default zero. It allows verified cleanup
+to settle while cancelling and never extends the original lease. No observed result
+means uncertainty. Independent worker supervision and receipt recovery are available
+in <a href="/docs/client/#supervised-runtime"><code>Loom.Client.Worker.Runtime</code></a>.
+The current host requires schema 15. Worker presence, named pools, resource fences
+and tracing are implemented; the <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/archive/design/worker-fleet-plan.md">original fleet design</a>
+records the initial recovery rationale.</p>
+<h3 id="multi-scope-worker-credentials">Multi-scope worker credentials</h3>
+<p>A worker principal may carry <code>scopes</code>: 1–64 further exact scopes
+(<code>application</code>, <code>tenant</code>, <code>resource</code>) besides its context scope, so one executor fleet
+can serve several tenants with one revocable credential. Only worker principals may
+carry <code>scopes</code>; duplicates, empty lists and partial scopes make the principal invalid.</p>
+<ul>
+<li>Every worker request may add <code>"scope": {"application", "tenant", "resource"}</code>. It
+  must be one of the credential's granted scopes, otherwise the call is refused with
+  <code>forbidden</code>; without it, the credential's context scope is used. The actor never
+  changes: identity still comes only from the credential.</li>
+<li>The selected scope becomes the native context for that call, so native policy
+  authorizes each call in that scope, and a workflow from another scope is simply not
+  found there.</li>
+<li><code>discover</code> without <code>scope</code> walks every granted scope in order and labels each
+  candidate with its <code>scope</code>. Cursors are per scope: a multi-scope <code>discover</code> with
+  <code>after_id</code> must name its <code>scope</code>. Carry the candidate's <code>scope</code> into <code>claim</code>,
+  <code>start</code>, <code>heartbeat</code>, <code>complete</code> and <code>status</code> for that attempt.</li>
+<li>Single-scope credentials behave as before, and their candidates carry no <code>scope</code>.</li>
+</ul>
+<h2 id="execution-primitives-and-observations">Execution primitives and observations</h2>
+<p><code>Loom.Client.Worker</code> provides worker commands and application-facing <code>inventory</code>;
+<code>Loom.Client.Leases</code> provides resource-fence methods and <code>Loom.Client.Pools</code> provides
+named-pool controls. <a href="/docs/execution-primitives/">Execution primitives</a>
+specifies command fields, authority, replay, bounds and recovery semantics.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Contract</th>
+<th>Native authority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>POST <code>/v1/runs/{id}/signals</code></td>
+<td>Revision-bound named signal</td>
+<td><code>signal</code></td>
+</tr>
+<tr>
+<td>POST <code>/v1/worker/presence</code></td>
+<td>Session, sequence, operations and occupancy</td>
+<td><code>worker_presence</code></td>
+</tr>
+<tr>
+<td>GET <code>/v1/workers</code></td>
+<td>Exact-scope ephemeral inventory</td>
+<td><code>observe_workers</code>, per-row <code>observe_worker</code></td>
+</tr>
+<tr>
+<td>POST <code>/v1/worker/reserve_usage</code></td>
+<td>Stable-call cost/token reservation</td>
+<td><code>reserve_usage</code> and execution permissions</td>
+</tr>
+<tr>
+<td>POST <code>/v1/worker/capture_usage</code></td>
+<td>Immutable provider receipt capture</td>
+<td><code>capture_usage</code></td>
+</tr>
+<tr>
+<td>POST <code>/v1/worker/usage_status</code></td>
+<td>Original attempt's call receipt</td>
+<td><code>usage_status</code></td>
+</tr>
+<tr>
+<td>POST <code>/v1/leases/get</code></td>
+<td>Scoped resource's fence/state</td>
+<td><code>lease_read</code></td>
+</tr>
+<tr>
+<td>POST <code>/v1/leases/prepare</code></td>
+<td>Expected fence, holder and TTL</td>
+<td><code>lease_prepare</code></td>
+</tr>
+<tr>
+<td>POST <code>/v1/leases/activate</code></td>
+<td>Expected fence and receiver receipt</td>
+<td><code>lease_activate</code></td>
+</tr>
+<tr>
+<td>POST <code>/v1/leases/release</code></td>
+<td>Expected fence and revocation receipt</td>
+<td><code>lease_release</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Presence and usage command routes require worker credentials. Inventory and leases
+use application/operator principals plus native policy; workers cannot access them.
+Loop/wait/child definitions remain host-deployed, not uploaded executable workflows.
+Worker completion additionally accepts verifier <code>progress</code> evidence. Optional
+<code>traceparent</code> correlation has no effect on command identity or effect authority.</p>
+<h2 id="runtime-admission">Runtime admission</h2>
+<p><code>runtime_status</code> checks the originating application’s current execution permissions,
+as well as worker authority and claim ownership. Revoked execution permission
+returns 403; a cached lease cannot authorize another external effect. Workers
+can still inspect their attempt with <code>status</code> and report <code>runtime_stopped</code>
+under their own current permissions, so revocation does not prevent cleanup.</p>
+<ul>
+<li>Operator: <code>POST /v1/pools/get</code>, <code>POST /v1/pools/configure</code> via <code>Loom.Client.Pools</code>.
+  Native <code>observe_pool</code>/<code>manage_pool</code> permissions remain mandatory.</li>
+<li>Worker: <code>POST /v1/worker/runtime_prepare</code>, <code>runtime_bound</code>, <code>runtime_status</code>,
+  <code>runtime_stopped</code>. These bind a unique session ID to one immutable claim and
+  retain capacity until authorized observed-stop evidence is recorded.</li>
+<li><code>claim</code> returns 429 <code>pool_waiting</code> when named-pool admission must wait. Retry the
+  same claim ID; this does not fail the workflow or start execution.</li>
+<li><code>create_schedule</code> accepts optional <code>overlap: "allow" | "forbid"</code>. Existing callers
+  retain <code>allow</code>. Manual overlap is 409 <code>schedule_overlap</code>; automatic overlap
+  records a skipped occurrence. The policy is immutable in that schedule template.</li>
+</ul>
+<p>See <a href="/docs/runtime-admission/">runtime admission</a>
+for exact bounds, grants, stop-proof requirements and the Airlock accounting bridge.</p>
+<h2 id="storage-lifecycle">Storage lifecycle</h2>
+<p>All lifecycle actions use <code>POST /v1/lifecycle/&lt;action&gt;</code> and the strict command
+schemas in <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/packages/loom_server/priv/openapi.json">OpenAPI</a>. Native SDK methods are
+<code>Loom.Lifecycle.&lt;action&gt;(instance, context, command)</code>; independent client methods are
+<code>Loom.Client.Lifecycle.&lt;action&gt;(client, command)</code>. Even reads take a JSON object body.
+See <a href="/docs/storage-lifecycle/">storage lifecycle</a> for all action fields,
+roles, examples, bounds and the controlled restore procedure. Server credentials
+resolve scope and actor; clients cannot supply either in the body.</p>
+<h2 id="workflow-authoring">Workflow authoring</h2>
+<ul>
+<li><code>GET /v1/authoring/schema</code>: <code>workflow-v1</code> capabilities and the native-derived structural definition schema,
+  including loops, waits and children. Existing <code>fixed-v1</code> definitions remain supported.</li>
+<li><code>GET /v1/authoring/catalogue?limit=20&amp;cursor=...</code>: at most 20 currently visible operation/workflow summaries. Native <code>observe_authoring</code>, per-operation <code>observe_operation</code>, and per-workflow <code>observe_workflow_definition</code> checks apply; workflows are also restricted by the credential allowlist. Follow <code>next_cursor</code> while <code>has_more</code>; refresh after <code>stale_cursor</code>.</li>
+<li><code>POST /v1/authoring/validate</code> with <code>{ "definition": {...} }</code>: native structural/semantic validation plus available step-input contracts. Returns <code>valid</code>, <code>diagnostics</code>, <code>truncated</code>, <code>checks</code> and, for a structurally valid definition, <code>definition_digest</code>. Invalid authored source is a successful validation response with <code>valid: false</code>; authentication/request failures retain normal HTTP errors. This read-only POST needs no command ID.</li>
+</ul>
+<p>Worker credentials cannot use these routes. Schema is generic public contract data;
+catalogue and validation require current host permissions. Validation does not grant
+execution authority. Unknown and invisible operations are both <code>operation_unavailable</code>.
+Diagnostic paths use JSON Pointer with zero-based indices; at most 32 are returned.
+<code>operation_contracts</code> is optional trusted server configuration keyed by
+<code>{operation, version}</code>. Its bounded JSON-keyed description/input_schema/output_schema
+metadata is separate from private operation options. Effects/dispatch/reservations
+always come from the actual engine registry. See <a href="/docs/authoring/">Authoring</a>.</p>
+<p>Submission and child submission optionally accept <code>expected_definition_digest</code>.
+The service compares it to the exact registered definition before native admission;
+a mismatch returns HTTP 409 <code>definition_version_conflict</code>. This prevents a registry
+restart/change between CLI discovery and submission from silently selecting different
+source. The existing native command still owns idempotency and frozen run definitions.</p></article><div class="doc-provenance">From the Loom source · <code>bd7c5c8f</code><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/packages/loom_server/API.md">View source</a></div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/sdk/"><small>Previous</small><strong>Elixir SDK</strong></a><a href="/docs/server/"><small>Next</small><strong>Server</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#wire-and-compatibility-conventions">Wire and compatibility conventions</a></li>
+<li><a href="#implemented-reads">Implemented reads</a><ul>
+<li><a href="#run-listing">Run listing</a></li>
+<li><a href="#discovery-and-summaries">Discovery and summaries</a></li>
+<li><a href="#attempts-and-execution-evidence">Attempts and execution evidence</a></li>
+</ul>
+</li>
+<li><a href="#recovery-commands">Recovery commands</a></li>
+<li><a href="#bulk-controls">Bulk controls</a></li>
+<li><a href="#recurring-schedules">Recurring schedules</a></li>
+<li><a href="#service-roles-and-capability-discovery">Service roles and capability discovery</a></li>
+<li><a href="#instance-administration">Instance administration</a></li>
+<li><a href="#reported-evidence-accounting-corrections-and-visibility">Reported evidence, accounting corrections and visibility</a></li>
+<li><a href="#child-submission">Child submission</a></li>
+<li><a href="#acknowledged-sse-consumers">Acknowledged SSE consumers</a></li>
+<li><a href="#errors">Errors</a></li>
+<li><a href="#remote-worker-protocol">Remote worker protocol</a><ul>
+<li><a href="#discoverable-workers-and-reattachment">Discoverable workers and reattachment</a></li>
+<li><a href="#multi-scope-worker-credentials">Multi-scope worker credentials</a></li>
+</ul>
+</li>
+<li><a href="#execution-primitives-and-observations">Execution primitives and observations</a></li>
+<li><a href="#runtime-admission">Runtime admission</a></li>
+<li><a href="#storage-lifecycle">Storage lifecycle</a></li>
+<li><a href="#workflow-authoring">Workflow authoring</a></li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>Configuration — Loom</title><meta name="description" content="Configuration Loom is configured by its host application. There is no root config/sys.config , standalone node cookie, or global planner.project_options configuration in the curren"><meta property="og:title" content="Configuration — Loom"><meta property="og:description" content="Configuration Loom is configured by its host application. There is no root config/sys.config , standalone node cookie, or global planner.project_options configuration in the curren"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/">APIs & MCP</a><a href="/docs/authoring/">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/" aria-current="page">Configuration</a><a href="/docs/operations/">Operations & recovery</a><a href="/docs/service-operations/">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/">HTTP API</a><a href="/docs/server/">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>Configuration</div><article class="prose"><h1 id="configuration">Configuration</h1>
+<p>Loom is configured by its host application. There is no root <code>config/sys.config</code>,
+standalone node cookie, or global <code>planner.project_options</code> configuration in the
+current product. Separate engine options, trusted worker configuration and host
+runtime environment from user-supplied workflow input.</p>
+<h2 id="durable-storage">Durable storage</h2>
+<p>Storage is explicit on every instance:</p>
+<pre><code class="language-elixir">{Loom,
+ id: &quot;documents&quot;, name: MyApp.Loom,
+ storage: {:postgres, pool},
+ operations: operations,
+ authorization: %{module: MyApp.Policy, options: %{}}}
+</code></pre>
+<p>PostgreSQL is the only durable backend. <code>storage: :ets</code> is an explicit ephemeral
+option for tests and demos. Missing storage and Mnesia selection are rejected.
+The dashboard example defaults to PostgreSQL; the generic SDK does not choose a
+backend or start a database automatically.</p>
+<p>Current core schema is <strong>15</strong>. Administrative setup is explicit:</p>
+<pre><code class="language-elixir">{:ok, _} = Application.ensure_all_started(:loom_elixir)
+{:ok, %{schema_version: 15}} = Loom.Postgres.migrate(migration_config)
+:ok = Loom.Postgres.grant_runtime(migration_config, &quot;loom_runtime&quot;)
+{:ok, pool} = Loom.Postgres.start_pool(:my_app_loom_pool, runtime_config)
+</code></pre>
+<p><code>migration_config</code> uses the role that owns schema changes. <code>runtime_config</code> uses a
+separate role with granted runtime access. The database/roles must already exist.
+The engine migration does not create host business tables: apply those through your
+host's migration process. Runtime startup checks schema version, checksums and
+structure; it never silently migrates or falls back to ETS.</p>
+<h2 id="postgresql-connection-map">PostgreSQL connection map</h2>
+<pre><code class="language-elixir">runtime_config = %{
+  host: &quot;db.internal&quot;,
+  port: 5432,
+  database: &quot;my_product&quot;,
+  username: &quot;loom_runtime&quot;,
+  password: fn -&gt; MyApp.Secrets.database_password() end,
+  tls: :verify,
+  pool_size: 4
+}
+</code></pre>
+<p><code>MyApp.Secrets</code> represents your host's secret provider, not a Loom module.
+Required keys are <code>host</code>, <code>database</code>, <code>username</code> and <code>password</code>. A password can be a
+nonempty binary or a zero-argument callback. Use callbacks to avoid placing raw
+credentials in long-lived configuration dumps; they are not secret storage by
+themselves. Never log the connection map.</p>
+<p>Verified TLS is the default, with system trust roots or an optional <code>cacertfile</code>.
+Explicit <code>tls: :local</code> permits plaintext only for literal <code>127.0.0.1</code> or <code>::1</code>
+fixtures. <code>localhost</code> is not accepted for that exception. Unknown map keys are rejected.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th style="text-align: right;">Default</th>
+<th style="text-align: right;">Maximum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>port</code></td>
+<td style="text-align: right;">5432</td>
+<td style="text-align: right;">65535</td>
+</tr>
+<tr>
+<td><code>connect_timeout_ms</code></td>
+<td style="text-align: right;">5000</td>
+<td style="text-align: right;">30000</td>
+</tr>
+<tr>
+<td><code>statement_timeout_ms</code></td>
+<td style="text-align: right;">5000</td>
+<td style="text-align: right;">60000</td>
+</tr>
+<tr>
+<td><code>lock_timeout_ms</code></td>
+<td style="text-align: right;">2000</td>
+<td style="text-align: right;">60000</td>
+</tr>
+<tr>
+<td><code>checkout_timeout_ms</code></td>
+<td style="text-align: right;">1000</td>
+<td style="text-align: right;">30000</td>
+</tr>
+<tr>
+<td><code>transaction_timeout_ms</code></td>
+<td style="text-align: right;">15000</td>
+<td style="text-align: right;">120000</td>
+</tr>
+<tr>
+<td><code>pool_size</code></td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">64</td>
+</tr>
+<tr>
+<td><code>queue_max</code></td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">256</td>
+</tr>
+</tbody>
+</table></div>
+<p>Values must be positive integers; lock timeout cannot exceed statement timeout.
+Pool names must come from finite trusted atoms, never tenant IDs converted into
+atoms. Use direct sessions to a writable PostgreSQL 18 primary. The checked fixture
+pins 18.6 with durable server settings; replicas and transaction-mode connection
+proxies are outside the supported profile. See the <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/examples/postgres/README.md">database reference</a>.</p>
+<p>The host owns pool lifetime and monitors failure. Keep PostgreSQL instance children
+temporary, stop instances before stopping their pool, and explicitly restart after
+ownership loss. Follow the <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/examples/embedded_host/lib/embedded_host/storage.ex">embedded storage owner</a>.</p>
+<h2 id="instance-options">Instance options</h2>
+<p>The <a href="/docs/sdk/">SDK reference</a> documents complete shapes and
+command contracts. Common options are:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>Stable binary persistent namespace. Changing it selects different state.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>Optional OTP name for local API calls.</td>
+</tr>
+<tr>
+<td><code>storage</code></td>
+<td><code>{:postgres, pool}</code> or explicit ephemeral <code>:ets</code>.</td>
+</tr>
+<tr>
+<td><code>operations</code></td>
+<td>Map from <code>{operation_name, version}</code> to trusted module, options and effect class.</td>
+</tr>
+<tr>
+<td><code>authorization</code></td>
+<td>Host policy module/options; missing or failed authorization denies.</td>
+</tr>
+<tr>
+<td><code>capacity</code></td>
+<td>Local worker and outstanding-operation admission configuration.</td>
+</tr>
+<tr>
+<td><code>budget_microunits</code></td>
+<td>Enable durable verified-budget admission; this is not token pricing.</td>
+</tr>
+<tr>
+<td><code>event_history_limit</code></td>
+<td>Optional event window pinned for new workflows.</td>
+</tr>
+<tr>
+<td><code>activity</code></td>
+<td>Host redactor and bounded activity configuration.</td>
+</tr>
+<tr>
+<td><code>telemetry</code></td>
+<td>Enable bounded local API telemetry; reads need separate authority.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keep operation versions and receipt verification compatible with retained attempts.
+Startup capacity defaults do not overwrite already persisted operator changes.
+A new setting does not reset attempts, recover unknown effects or replenish budgets.</p>
+<h2 id="dashboard-example-environment">Dashboard example environment</h2>
+<p>The <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/examples/dashboard_host/README.md#runtime-configuration">example host runtime reference</a>
+owns its database, secret-file, port, application/environment label, budget and
+fixture variables. These configure <code>examples/dashboard_host</code>, not the generic SDK.
+The <a href="/docs/getting-started/">Compose quickstart</a> explains the persisted local settings.</p>
+<p>The native preview launcher supplies file-backed secrets, loopback database settings
+and <code>LOOM_DEMO_SEED=false</code>. It deliberately strips inherited <code>LOOM_*</code> variables;
+extra shell variables do not override its managed values. A separately provisioned
+host receives the documented runtime environment directly.</p>
+<h2 id="dashboard-collection-limits">Dashboard collection limits</h2>
+<p>Trusted host configuration can set <code>:loom_dashboard, :collection_options</code>.
+Defaults are 20 rows/page and scan limits of 10,000 workflows, attempts and steps.
+Page size accepts 1–100, scan limits up to 200,000. Browser URLs cannot raise them.
+A larger bound is a resource allowance, not a measured capacity promise. PostgreSQL
+reads retain transfer, memory and deadline bounds and return errors rather than
+partial totals. Start with defaults; narrow time ranges before increasing limits.</p>
+<h2 id="loom-code-configuration">Loom Code configuration</h2>
+<p>Configure repository aliases, absolute repository/workspace paths, base refs,
+1–4 validation executable/argument pairs, an agent module/options, a stable secret
+receipt key of at least 32 bytes and a process timeout. See
+<a href="/docs/coding-workflows/">Loom Code workflows</a> and its <a href="/docs/code-reference/">package reference</a>.
+Repository paths, executable names, environment and agent permissions belong to
+trusted host configuration, not objectives or workflow inputs.</p>
+<p>Process limits, provider profiles, repair rounds and publication behavior are
+covered in <a href="/docs/coding-workflows/#process-behavior">Coding workflows</a>. The shared
+service/worker host has its own <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/examples/service_host/README.md">configuration reference</a>.</p></article><div class="doc-provenance">From the Loom source · <code>bd7c5c8f</code><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/configuration.md">View source</a></div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/scheduling/"><small>Previous</small><strong>Scheduling</strong></a><a href="/docs/operations/"><small>Next</small><strong>Operations & recovery</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#durable-storage">Durable storage</a></li>
+<li><a href="#postgresql-connection-map">PostgreSQL connection map</a></li>
+<li><a href="#instance-options">Instance options</a></li>
+<li><a href="#dashboard-example-environment">Dashboard example environment</a></li>
+<li><a href="#dashboard-collection-limits">Dashboard collection limits</a></li>
+<li><a href="#loom-code-configuration">Loom Code configuration</a></li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>MCP tool reference — Loom</title><meta name="description" content="CLI and MCP tools Use the JSON CLI for scripts, the stdio MCP interface for agent clients, or the Elixir SDK inside a host. The CLI and MCP adapter expose the same authorized platf"><meta property="og:title" content="MCP tool reference — Loom"><meta property="og:description" content="CLI and MCP tools Use the JSON CLI for scripts, the stdio MCP interface for agent clients, or the Elixir SDK inside a host. The CLI and MCP adapter expose the same authorized platf"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css?v=f596bc3331de"><script src="/app.js?v=a988557edfb9" defer></script></head>
+<body class="docs-page"><a class="skip-link" href="#main">Skip to content</a><svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="mark" viewBox="0 0 40 40"><path d="M9 12L20 6L31 12V26L20 33L9 26V12ZM9 12L20 19L31 12M20 19V33M9 19L20 26L31 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><path d="M6 7v10m0-6h8a4 4 0 0 0 4-4"/><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m6 12 4 4 8-8"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></symbol>
+  </defs></svg>
+<header class="site-header"><div class="nav-wrap"><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><nav id="navigation" aria-label="Main navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/" aria-current="page">Docs</a><a href="https://github.com/absmach/loom" class="github-link"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header><main id="main" class="docs-main"><div class="docs-mobile-bar"><button class="docs-menu" aria-expanded="false" aria-controls="docs-navigation">Browse documentation</button><button class="search-open" aria-haspopup="dialog">Search</button></div><div class="docs-layout"><aside class="docs-sidebar" id="docs-navigation"><button class="search-open" aria-haspopup="dialog">Search docs <kbd>⌘ K</kbd></button><a class="docs-overview" href="/docs/">Documentation</a><div class="docs-nav-group"><h2>Start here</h2><a href="/docs/getting-started/">Quickstart</a><a href="/docs/concepts/">Core concepts</a><a href="/docs/dashboard/">Dashboard & timeline</a><a href="/docs/handbook/">Illustrated handbook</a></div><div class="docs-nav-group"><h2>Build with Loom</h2><a href="/docs/agent-integrations/">APIs & MCP</a><a href="/docs/authoring/">Author workflows</a><a href="/docs/execution-primitives/">Execution primitives</a><a href="/docs/tools/" aria-current="page">MCP tool reference</a><a href="/docs/embedding/">Embed the engine</a><a href="/docs/coding-workflows/">Coding agents</a><a href="/docs/runtime-admission/">Pools & Airlock</a><a href="/docs/scheduling/">Scheduling</a></div><div class="docs-nav-group"><h2>Operate</h2><a href="/docs/configuration/">Configuration</a><a href="/docs/operations/">Operations & recovery</a><a href="/docs/service-operations/">Service operations</a><a href="/docs/storage-lifecycle/">Storage lifecycle</a><a href="/docs/high-availability/">High availability</a><a href="/docs/troubleshooting/">Troubleshooting</a></div><div class="docs-nav-group"><h2>API & packages</h2><a href="/docs/sdk/">Elixir SDK</a><a href="/docs/http-api/">HTTP API</a><a href="/docs/server/">Server</a><a href="/docs/client/">Client & workers</a><a href="/docs/dashboard-integration/">Dashboard integration</a><a href="/docs/authoring-reference/">Authoring reference</a><a href="/docs/airlock/">Airlock reference</a><a href="/docs/code-reference/">Loom Code reference</a><a href="/docs/release/">v0.1.0 release notes</a></div></aside><div class="docs-body"><div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>MCP tool reference</div><article class="prose"><h1 id="cli-and-mcp-tools">CLI and MCP tools</h1>
+<p>Use the JSON CLI for scripts, the stdio MCP interface for agent clients, or the
+Elixir SDK inside a host. The CLI and MCP adapter expose the same authorized
+platform catalogue; neither runs a second workflow scheduler.</p>
+<h2 id="current-entry-points">Current entry points</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Documentation table"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Interface</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discover or call a platform API/tool</td>
+<td><code>python3 scripts/loom.py tools</code> and <code>python3 scripts/loom.py call TOOL arguments.json</code>; see <a href="#host-configuration">tool configuration</a>.</td>
+</tr>
+<tr>
+<td>Author, validate, test or deploy a workflow</td>
+<td><a href="/docs/authoring/">Authoring commands</a> through <code>scripts/loom_dev.py</code> or the CLI/MCP catalogue.</td>
+</tr>
+<tr>
+<td>Run the browser demo</td>
+<td><a href="/docs/getting-started/">Preview setup/start/status/stop</a>.</td>
+</tr>
+<tr>
+<td>Submit, query or control workflows</td>
+<td><code>Loom.submit/3</code>, <code>Loom.get/3</code>, command builders and other <a href="/docs/sdk/">SDK APIs</a> inside the host VM.</td>
+</tr>
+<tr>
+<td>Submit coding work</td>
+<td><code>Loom.Code.submit/6</code> from a configured <a href="/docs/coding-workflows/">coding host</a>.</td>
+</tr>
+<tr>
+<td>Explore interactively</td>
+<td>Start your configured host with <code>iex -S mix</code>, then call its SDK instance using authenticated host context.</td>
+</tr>
+<tr>
+<td>Deploy a host</td>
+<td>Build that host's Mix release and supply its runtime database configuration.</td>
+</tr>
+<tr>
+<td>Run focused development checks</td>
+<td><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/internal/testing.md">Developer testing commands</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a self-contained command-line SDK walkthrough, run
+<code>mix run ../../docs/examples/first_workflow.exs</code> from <code>packages/loom_elixir</code> after
+fetching dependencies. It uses explicit disposable ETS and no external provider.</p>
+<h2 id="build-a-product-specific-client">Build a product-specific client</h2>
+<p>A host can wrap the SDK in its own CLI, HTTP API or job consumer. Resolve current
+identity and scope on the server, accept bounded product input, retain command IDs
+and map public receipts/errors to the client. Do not expose arbitrary operation
+modules, database credentials or Erlang distribution credentials to users.
+The <a href="/docs/server/">shared service</a> supplies authenticated
+HTTP/JSON and bounded event subscriptions. See <a href="#host-configuration">MCP host configuration</a> for
+the tool interface over those public contracts.</p>
+<h2 id="workflow-development-commands">Workflow development commands</h2>
+<p>Use <code>python3 scripts/loom_dev.py</code> (or <code>mix loom.dev</code> in
+<code>packages/loom_authoring</code>) for discover/scaffold/validate/test/register/run/inspect
+and canonical source diff. Start with <a href="/docs/authoring/">Authoring</a>. It is a development
+tool package; the historical standalone runtime executable remains removed.</p>
+<h2 id="cli-usage">CLI usage</h2>
+<p>Loom ships a stdio MCP adapter and a JSON CLI over the same catalogue:</p>
+<pre><code class="language-sh">python3 -m pip install -r scripts/requirements-authoring.txt
+python3 scripts/loom.py tools
+python3 scripts/loom.py tools loom_api_submit
+python3 scripts/loom.py call loom_api_get arguments.json
+python3 scripts/loom.py mcp
+</code></pre>
+<p>The adapter uses the published OpenAPI contract for every <code>loom_api_*</code> tool.
+<code>loom_dev_*</code> tools wrap the documented development commands. Start with
+<a href="/docs/authoring/">Author a Loom workflow</a>, then retrieve the exact tool schema you need.
+There is no tool-side scheduler or automatic retry. HTTP error bodies remain structured;
+transport failure leaves mutation outcomes unknown. Preserve the original command
+identity and reviewed revision when inspecting or replaying a request.</p>
+<h2 id="host-configuration">Host configuration</h2>
+<p>Point an agent client's stdio MCP configuration at Python and the absolute
+<code>scripts/loom.py</code> path with argument <code>mcp</code>. For clients accepting JSON configuration:</p>
+<pre><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;loom&quot;: {
+      &quot;command&quot;: &quot;python3&quot;,
+      &quot;args&quot;: [&quot;/absolute/loom/scripts/loom.py&quot;, &quot;mcp&quot;],
+      &quot;env&quot;: {
+        &quot;LOOM_WORKSPACE&quot;: &quot;/absolute/consumer&quot;,
+        &quot;LOOM_URL&quot;: &quot;http://127.0.0.1:4117&quot;,
+        &quot;LOOM_TOKEN_FILE&quot;: &quot;/private/scoped-loom-token&quot;
+      }
+    }
+  }
+}
+</code></pre>
+<p>Use a Linux environment with Python 3.9+, the Python dependency and built Mix
+development dependencies.
+<code>LOOM_WORKSPACE</code> bounds local file arguments, including symlink resolution. It is
+not an operating-system sandbox. <code>loom_dev_test</code> executes trusted Elixir source and
+requires explicit <code>LOOM_ALLOW_LOCAL_CODE=1</code>; run untrusted authored code in a separate
+sandbox without deployment or production credentials. For the legacy direct Mix CLI,
+invoking <code>test</code> is itself the explicit local execution action.</p>
+<p><code>LOOM_TOOL_ALLOWLIST</code> optionally restricts discovery and execution to comma-separated
+exact tool names. The default exposes the interface catalogue; server authorization
+still controls execution. Configure a narrow list for a read-only or author-only agent.
+The agent cannot supply URLs, tokens, policy files or arbitrary command flags as tool
+arguments. HTTP API tools refuse non-loopback HTTP. Development tools retain the
+independent Elixir client transport; configure HTTPS for remote hosts. Redirects and
+automatic transport retries are disabled. Credentials are reread on every request for revocation/rotation.</p>
+<p>Promotion reads the host-owned <code>LOOM_PROMOTION_POLICY_FILE</code>; it accepts no review or
+registry override from tool arguments. Provision this in a separate trusted deployment
+process when the author has shell/local-code access. See <a href="/docs/authoring/#reviewed-artifact-deployment">reviewed artifact deployment</a> for
+artifact review, immutable registration, host activation and digest checks.</p>
+<h2 id="protocol-and-bounds">Protocol and bounds</h2>
+<p>The newline-delimited JSON-RPC stdio transport follows the
+<a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports">MCP transport specification</a>.
+It negotiates versions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05, then requires
+the initialized notification before tool use. It provides initialize, ping,
+tools/list (five tools per cursor page), and tools/call. It advertises no resources,
+prompts, sampling, task or HTTP transport capabilities.</p>
+<p>Input frames, tool arguments and individual tool results are bounded to 256 KiB.
+Development commands have a 60-second deadline; HTTP requests use 15 seconds.
+Pagination is explicit. Oversized results require a narrower query or exact attempt
+inspection; they do not imply a mutation was rejected. The adapter emits only JSON-RPC
+on stdout. Notifications produce no response, and tool failures use <code>isError</code> with
+structured evidence rather than pretending an execution completed.</p>
+<h2 id="retired-interfaces">Retired interfaces</h2>
+<p>The old Erlang <code>loom</code> / <code>loom-code</code> escripts, TUI, node-cookie RPC and standalone
+objective-intake service are retired. Use the CLI/MCP tools above, the dashboard,
+or a host IEx session with the public SDK. Older command examples remain historical
+records in <a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/archive/README.md">the archive</a>.</p></article><div class="doc-provenance">From the Loom source · <code>bd7c5c8f</code><a href="https://github.com/absmach/loom/blob/bd7c5c8f885afca9d51e613b94a4fab7a584cb23/docs/tools.md">View source</a></div><nav class="docs-pagination" aria-label="Adjacent guides"><a href="/docs/execution-primitives/"><small>Previous</small><strong>Execution primitives</strong></a><a href="/docs/embedding/"><small>Next</small><strong>Embed the engine</strong></a></nav></div><aside class="docs-toc" aria-label="On this page"><h2>On this page</h2><div class="toc">
+<ul>
+<li><a href="#current-entry-points">Current entry points</a></li>
+<li><a href="#build-a-product-specific-client">Build a product-specific client</a></li>
+<li><a href="#workflow-development-commands">Workflow development commands</a></li>
+<li><a href="#cli-usage">CLI usage</a></li>
+<li><a href="#host-configuration">Host configuration</a></li>
+<li><a href="#protocol-and-bounds">Protocol and bounds</a></li>
+<li><a href="#retired-interfaces">Retired interfaces</a></li>
+</ul>
+</div>
+</aside></div></main><dialog class="search-dialog" id="docs-search" aria-labelledby="search-title"><div class="search-dialog-head"><label id="search-title" for="docs-query">Search documentation</label><button class="search-close" aria-label="Close search">Esc</button></div><input type="search" id="docs-query" placeholder="Try approvals, worker pools, or MCP…" autocomplete="off"><div id="search-results" aria-live="polite"></div><p class="search-hint">Use Tab to move through results. Enter opens a page.</p></dialog><footer class="site-footer container"><div><a class="brand" href="/" aria-label="Loom home"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg><span>loom</span></a><p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer></body></html>
