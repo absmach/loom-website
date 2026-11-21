@@ -39,9 +39,11 @@ def asset_url(name):
     return f'/{name}?v={digest}'
 
 def layout(title, description, content, active='', body_class=''):
-    workflow_style = f'<link rel="stylesheet" href="{asset_url("workflow.css")}">' if active == 'Overview' else ''
+    page_style_name = {'Overview': 'workflow.css', 'Code': 'code.css'}.get(active)
+    page_style = f'<link rel="stylesheet" href="{asset_url(page_style_name)}">' if page_style_name else ''
+    page_script = f'<script src="{asset_url("code.js")}" defer></script>' if active == 'Code' else ''
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>{html.escape(title)} — Loom</title><meta name="description" content="{html.escape(description, quote=True)}"><meta property="og:title" content="{html.escape(title, quote=True)} — Loom"><meta property="og:description" content="{html.escape(description, quote=True)}"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{asset_url("styles.css")}">{workflow_style}<script src="{asset_url("app.js")}" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>{html.escape(title)} — Loom</title><meta name="description" content="{html.escape(description, quote=True)}"><meta property="og:title" content="{html.escape(title, quote=True)} — Loom"><meta property="og:description" content="{html.escape(description, quote=True)}"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{asset_url("styles.css")}">{page_style}<script src="{asset_url("app.js")}" defer></script>{page_script}</head>
 <body class="{body_class}"><a class="skip-link" href="#main">Skip to content</a>{ICONS}{header(active)}{content}{footer()}</body></html>'''
 
 def write_page(path, content):
@@ -92,7 +94,7 @@ def docs_layout(content, current='', toc=''):
 for slug, title, description, active in [
     ('', 'Agentic ambition. Operational control.', 'The orchestration layer for agents, services, and human decisions. See your workflow run, recover, and wait for your approval.', 'Overview'),
     ('platform', 'A system for your agents', 'Explore durable workflows, approvals, execution limits, remote worker pools, and evidence-based recovery.', 'Platform'),
-    ('code', 'From objective to an approved change', 'Orchestrate coding agents in Git worktrees with bounded repair loops, validation, review, and human approval.', 'Code'),
+    ('code', 'Autonomous coding agents, coordinated by Loom', 'Let your agents plan, code, and review. Loom coordinates execution with Git worktrees, bounded repair, validation, and retained evidence.', 'Code'),
 ]:
     content = (ROOT / 'src/pages' / ((slug or 'home') + '.html')).read_text()
     write_page(slug, layout(title, description, expand_captures(content), active))

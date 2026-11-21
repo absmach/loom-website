@@ -12,7 +12,7 @@ Open http://127.0.0.1:3000. The server binds only to loopback. The generated sit
 
 - `/` — concise homepage with an interactive workflow and execution timeline
 - `/platform/` — architecture, capabilities, recovery, and integrations
-- `/code/` — coding-agent workflow, providers, example, and FAQ
+- `/code/` — agent collaboration illustration, worktrees, validated repair, retained execution, and candidate evidence
 - `/docs/` — 26 imported guides and API references, plus an API integration guide, with local search
 
 ## Edit and build
@@ -53,6 +53,8 @@ The homepage workflow is a deterministic browser illustration. It demonstrates a
 Eleven real dashboard captures now illustrate execution, timelines, approvals, overview, runs, and scheduling. The homepage, platform page, and Loom Code page each feature a full application viewport with its navigation visible; the docs include contextual captures in the dashboard and coding guides. Screenshots use deterministic sample workflows in an isolated local PostgreSQL host, with no model calls. They are labeled as demo data and open in a keyboard-accessible full-size viewer.
 
 Capture provenance and hashes live in `loom-site/static/assets/screenshots/manifest.json`. See `loom-site/scripts/screenshots/README.md` for the fixture and refresh procedure. Screenshot annotations are applied at build time; imported Markdown and its hashes remain unchanged.
+
+The Code page opens with a revision illustration: a retained failed attempt leads to a repaired candidate with checks and review attached. The artwork is static and makes no external calls. Below the API / agent services / MCP row, the infrastructure section presents one Loom runtime diagram with compact agent labels: scheduling and capacity, the bounded coding/check/review loop, detached worktrees, and a retained attempt history. It is an illustration, with no agent or model calls. The product screenshot follows the diagram, without a repeated feature-card row. Further chapters explain custom SDK waits/signals and child workflows, then remote pool capacity, provider-call accounting, and the limits of coding recovery. Accounting, worker capacity, and custom workflow patterns link to their detailed guides.
 
 The existing Loom logo and lavender identity are retained. Fonts and their licenses are bundled locally. All product copy is grounded in the imported Loom documentation.
 
