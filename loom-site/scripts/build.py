@@ -28,11 +28,11 @@ def brand():
     return f'<a class="brand" href="/" aria-label="Loom home">{icon("mark")}<span>loom</span></a>'
 
 def header(active):
-    nav = ''.join(f'<a href="{url}"'+ (' aria-current="page"' if name == active else '') + f'>{name}</a>' for name, url in [('Overview', '/'), ('Platform', '/platform/'), ('Code', '/code/'), ('Docs', '/docs/')])
+    nav = ''.join(f'<a href="{url}"'+ (' aria-current="page"' if name == active else '') + f'>{name}</a>' for name, url in [('Overview', '/'), ('Platform', '/platform/'), ('Code', '/code/'), ('Docs', '/docs/'), ('About', '/about/')])
     return f'''<header class="site-header"><div class="nav-wrap">{brand()}<nav id="navigation" aria-label="Main navigation">{nav}<a href="https://github.com/absmach/loom" class="github-link">{icon('github')}<span>GitHub</span></a></nav><a class="button small dark" href="/docs/getting-started/">Get started</a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Open navigation"><span></span><span></span></button></div></header>'''
 
 def footer():
-    return f'''<footer class="site-footer container"><div>{brand()}<p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>Your agents. Your infrastructure.</span></div></footer>'''
+    return f'''<footer class="site-footer container"><div>{brand()}<p>The thread that holds your agents together.</p></div><nav aria-label="Footer navigation"><a href="/">Overview</a><a href="/platform/">Platform</a><a href="/code/">Code</a><a href="/docs/">Docs</a><a href="/about/">About</a><a href="https://github.com/absmach/loom">GitHub</a></nav><div class="footer-base"><span>Built on Erlang/OTP. Backed by PostgreSQL.</span><span>By <a href="https://absmach.eu" target="_blank" rel="noopener noreferrer">Abstract Machines</a> · Your agents. Your infrastructure.</span></div></footer>'''
 
 def asset_url(name):
     digest = hashlib.sha256((ROOT / 'static' / name).read_bytes()).hexdigest()[:12]
@@ -95,6 +95,7 @@ for slug, title, description, active in [
     ('', 'Agentic ambition. Operational control.', 'The orchestration layer for agents, services, and human decisions. See your workflow run, recover, and wait for your approval.', 'Overview'),
     ('platform', 'A system for your agents', 'Explore durable workflows, approvals, execution limits, remote worker pools, and evidence-based recovery.', 'Platform'),
     ('code', 'Autonomous coding agents, coordinated by Loom', 'Let your agents plan, code, and review. Loom coordinates execution with Git worktrees, bounded repair, validation, and retained evidence.', 'Code'),
+    ('about', 'About Loom and Abstract Machines', 'Why Abstract Machines built Loom: bringing open-source distributed systems and infrastructure discipline to agentic workflows.', 'About'),
 ]:
     content = (ROOT / 'src/pages' / ((slug or 'home') + '.html')).read_text()
     write_page(slug, layout(title, description, expand_captures(content), active))
@@ -135,4 +136,4 @@ for index, (slug, title, source) in enumerate(PAGES):
     content = f'<div class="breadcrumbs"><a href="/docs/">Docs</a><span>/</span>{title}</div>{reference_note}<article class="prose">{rendered}</article>{provenance}<nav class="docs-pagination" aria-label="Adjacent guides">{neighbors}</nav>'
     write_page(f'docs/{slug}', layout(title, description, docs_layout(content, slug, md.toc), 'Docs', 'docs-page'))
 (DIST / 'docs/search-index.json').write_text(json.dumps(search_index, ensure_ascii=False))
-print(f'Built 3 product pages, documentation index, and {len(PAGES)} guides. Search contains {len(search_index)} sections.')
+print(f'Built 4 product pages, documentation index, and {len(PAGES)} guides. Search contains {len(search_index)} sections.')
