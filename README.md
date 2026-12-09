@@ -4,7 +4,7 @@ The product website for Loom, served at https://loom.absmach.eu.
 
 ## Deployment
 
-The site runs on Cloudflare Workers as `loom-website`, configured in `wrangler.jsonc`. Every push to `main` deploys: Cloudflare runs `npm run build` (which installs `Markdown` if it is missing) and then `npx wrangler deploy`, which uploads `loom-site/dist`. Edit the sources and push; no local build is needed to publish.
+The site runs on Cloudflare Workers as `loom-website`, configured in `wrangler.jsonc`. Every push to `main` deploys: Cloudflare runs `npm run build` (which installs `Markdown` into `loom-site/.pydeps` if it is missing) and then `npx wrangler deploy`, which uploads `loom-site/dist`. Edit the sources and push; no local build is needed to publish.
 
 ## Preview
 

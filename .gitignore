@@ -16,3 +16,4 @@ __pycache__/
 
 # Build output (Cloudflare builds it on deploy)
 loom-site/dist/
+loom-site/.pydeps/

@@ -4,6 +4,6 @@
   "scripts": {
     "dev": "npm run build && npm --prefix loom-site run dev",
     "check": "npm --prefix loom-site run check",
-    "build": "python3 -c 'import markdown' 2>/dev/null || python3 -m pip install -q -r loom-site/requirements-build.txt; npm --prefix loom-site run build"
+    "build": "npm --prefix loom-site run build"
   }
 }
