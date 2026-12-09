@@ -1,6 +1,10 @@
 # Loom website
 
-A local-only product website for Loom. Do not upload source or deploy to third-party hosting.
+The product website for Loom, served at https://loom.absmach.eu.
+
+## Deployment
+
+The site runs on Cloudflare Workers as `loom-website`, configured in `wrangler.jsonc`. Every push to `main` deploys: Cloudflare runs `npx wrangler deploy`, which uploads the committed `loom-site/dist` as-is. There is no build step on Cloudflare, so run `npm run build` locally and commit `dist` with your changes.
 
 ## Preview
 
@@ -74,4 +78,4 @@ node loom-site/scripts/check_workflow.mjs
 
 This checks parallel execution, retained evidence, pause/resume, explicit approval, replay, reset cancellation, mobile layouts, keyboard controls, and reduced motion. Review screenshots are written to the system temporary directory.
 
-The old `loom-site/.openai/hosting.json` is retained solely to identify the previously uploaded private Site for removal. It is not part of local serving or building. Do not deploy or push it.
+The old `loom-site/.openai/hosting.json` is retained solely to identify the previously uploaded private Site for removal. It is gitignored and outside `loom-site/dist`, so it is never deployed.
