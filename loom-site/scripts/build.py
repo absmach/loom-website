@@ -13,6 +13,7 @@ from docs_catalog import GROUPS, PAGES
 from screenshots import expand_captures, annotate_guide
 
 ROOT = Path(__file__).resolve().parents[1]
+SITE = 'https://loom.absmach.eu'
 DIST = ROOT / 'dist'
 shutil.copytree(ROOT / 'static', DIST, dirs_exist_ok=True)
 ICONS = (ROOT / 'src/icons.html').read_text()
@@ -43,7 +44,7 @@ def layout(title, description, content, active='', body_class=''):
     page_style = f'<link rel="stylesheet" href="{asset_url(page_style_name)}">' if page_style_name else ''
     page_script = f'<script src="{asset_url("code.js")}" defer></script>' if active == 'Code' else ''
     return f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>{html.escape(title)} — Loom</title><meta name="description" content="{html.escape(description, quote=True)}"><meta property="og:title" content="{html.escape(title, quote=True)} — Loom"><meta property="og:description" content="{html.escape(description, quote=True)}"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{asset_url("styles.css")}">{page_style}<script src="{asset_url("app.js")}" defer></script>{page_script}</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101115"><title>{html.escape(title)} — Loom</title><meta name="description" content="{html.escape(description, quote=True)}"><meta property="og:title" content="{html.escape(title, quote=True)} — Loom"><meta property="og:description" content="{html.escape(description, quote=True)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Loom"><meta property="og:image" content="{SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Loom: Agentic ambition. Operational control."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{html.escape(title, quote=True)} — Loom"><meta name="twitter:description" content="{html.escape(description, quote=True)}"><meta name="twitter:image" content="{SITE}/og.png"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="{asset_url("styles.css")}">{page_style}<script src="{asset_url("app.js")}" defer></script>{page_script}</head>
 <body class="{body_class}"><a class="skip-link" href="#main">Skip to content</a>{ICONS}{header(active)}{content}{footer()}</body></html>'''
 
 def write_page(path, content):
