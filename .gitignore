@@ -13,3 +13,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Build output (Cloudflare builds it on deploy)
+loom-site/dist/

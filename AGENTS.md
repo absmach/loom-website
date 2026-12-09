@@ -1,6 +1,6 @@
 # Website development
 
-The site is hosted on Cloudflare Workers as `loom-website` at https://loom.absmach.eu, deployed on every push to `main` by `npx wrangler deploy`, which uploads the committed `loom-site/dist` (see `wrangler.jsonc`). Rebuild and commit `dist` with every change.
+The site is hosted on Cloudflare Workers as `loom-website` at https://loom.absmach.eu, deployed on every push to `main`: Cloudflare runs `npm run build`, then `npx wrangler deploy`, which uploads `loom-site/dist` (see `wrangler.jsonc`).
 Push to `main` only when the user asks; a push is a production deploy.
 For local preview use `npm run dev` from the workspace root; the server binds to `127.0.0.1:3000`.
 

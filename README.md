@@ -4,7 +4,7 @@ The product website for Loom, served at https://loom.absmach.eu.
 
 ## Deployment
 
-The site runs on Cloudflare Workers as `loom-website`, configured in `wrangler.jsonc`. Every push to `main` deploys: Cloudflare runs `npx wrangler deploy`, which uploads the committed `loom-site/dist` as-is. There is no build step on Cloudflare, so run `npm run build` locally and commit `dist` with your changes.
+The site runs on Cloudflare Workers as `loom-website`, configured in `wrangler.jsonc`. Every push to `main` deploys: Cloudflare runs `npm run build` (which installs `Markdown` if it is missing) and then `npx wrangler deploy`, which uploads `loom-site/dist`. Edit the sources and push; no local build is needed to publish.
 
 ## Preview
 
@@ -12,7 +12,7 @@ The site runs on Cloudflare Workers as `loom-website`, configured in `wrangler.j
 npm run dev
 ```
 
-Open http://127.0.0.1:3000. The server binds only to loopback. The generated site is included, so preview requires only Node.js and Python 3, with no dependency installation.
+This builds the site and opens it at http://127.0.0.1:3000. The server binds only to loopback.
 
 - `/` — concise homepage with an interactive workflow and execution timeline
 - `/platform/` — architecture, capabilities, recovery, and integrations
@@ -27,7 +27,7 @@ Open http://127.0.0.1:3000. The server binds only to loopback. The generated sit
 - `loom-site/static/`: CSS, browser JavaScript, local fonts, favicon, and guide diagrams
 - `loom-site/scripts/build.py`: shared layouts, document renderer, navigation, and search index
 - `loom-site/content/docs/`: imported Markdown and source provenance
-- `loom-site/dist/`: generated output; edit the sources above, then rebuild
+- `loom-site/dist/`: generated output, not committed; Cloudflare builds it on deploy
 
 Stylesheets and browser JavaScript use content-versioned URLs so a rebuild loads matching assets.
 
